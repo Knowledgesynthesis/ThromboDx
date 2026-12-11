@@ -1,0 +1,211 @@
+import type { Dir } from '@/components/visuals/visualUtils';
+import type { RefId } from './references';
+
+/** Typical direction of each test at presentation. Real patients vary; these are the textbook patterns
+ *  that the lessons teach, each tied to the guideline cited for that condition. */
+export const fingerprintTests = [
+  'Platelets',
+  'Hemoglobin',
+  'Schistocytes',
+  'LDH',
+  'Haptoglobin',
+  'PT/INR',
+  'Fibrinogen',
+  'D-dimer',
+  'Creatinine',
+  'AST/ALT',
+] as const;
+
+export type FingerprintTest = (typeof fingerprintTests)[number];
+
+export interface Fingerprint {
+  id: string;
+  name: string;
+  short: string;
+  pattern: Record<FingerprintTest, Dir>;
+  keyTest: string;
+  /** A one-line scene that separates look-alike patterns in the game. */
+  context: string;
+  clue: string;
+  lesson: string;
+  refs: RefId[];
+}
+
+export const fingerprints: Fingerprint[] = [
+  {
+    id: 'ttp',
+    context: '38-year-old woman, confused, no diarrhea, no cancer or transplant.',
+    name: 'Immune TTP',
+    short: 'TTP',
+    pattern: {
+      Platelets: 'down2',
+      Hemoglobin: 'down',
+      Schistocytes: 'pos',
+      LDH: 'up2',
+      Haptoglobin: 'down2',
+      'PT/INR': 'normal',
+      Fibrinogen: 'normal',
+      'D-dimer': 'var',
+      Creatinine: 'var',
+      'AST/ALT': 'normal',
+    },
+    keyTest: 'ADAMTS13 activity <10%',
+    clue: 'Very low platelets (often <30) with hemolysis, normal clotting tests and only mild kidney injury.',
+    lesson: '/learn/ttp',
+    refs: ['isthTtpDx2020', 'plasmic2017'],
+  },
+  {
+    id: 'stec',
+    context: '3-year-old with bloody diarrhea last week, now passing little urine.',
+    name: 'STEC-HUS',
+    short: 'STEC-HUS',
+    pattern: {
+      Platelets: 'down',
+      Hemoglobin: 'down',
+      Schistocytes: 'pos',
+      LDH: 'up',
+      Haptoglobin: 'down',
+      'PT/INR': 'normal',
+      Fibrinogen: 'normal',
+      'D-dimer': 'var',
+      Creatinine: 'up2',
+      'AST/ALT': 'normal',
+    },
+    keyTest: 'Stool Shiga toxin PCR or STEC culture',
+    clue: 'Child with bloody diarrhea a week earlier, now hemolysis and acute kidney injury. ADAMTS13 is not low.',
+    lesson: '/learn/hus',
+    refs: ['freedman2016'],
+  },
+  {
+    id: 'cmtma',
+    context: '9-year-old with no diarrhea; a similar illness two years ago.',
+    name: 'Complement-mediated HUS',
+    short: 'Complement HUS',
+    pattern: {
+      Platelets: 'down',
+      Hemoglobin: 'down',
+      Schistocytes: 'pos',
+      LDH: 'up',
+      Haptoglobin: 'down',
+      'PT/INR': 'normal',
+      Fibrinogen: 'normal',
+      'D-dimer': 'var',
+      Creatinine: 'up2',
+      'AST/ALT': 'normal',
+    },
+    keyTest: 'Exclusion: ADAMTS13 >10%, STEC negative, no secondary cause',
+    clue: 'Same blood picture as STEC-HUS without the diarrhea trigger; relapse or family history is a strong clue.',
+    lesson: '/learn/hus',
+    refs: ['kdigoAhus2017'],
+  },
+  {
+    id: 'dic',
+    context: 'ICU patient in septic shock.',
+    name: 'DIC',
+    short: 'DIC',
+    pattern: {
+      Platelets: 'down',
+      Hemoglobin: 'var',
+      Schistocytes: 'var',
+      LDH: 'var',
+      Haptoglobin: 'var',
+      'PT/INR': 'up',
+      Fibrinogen: 'var',
+      'D-dimer': 'up2',
+      Creatinine: 'var',
+      'AST/ALT': 'var',
+    },
+    keyTest: 'ISTH overt DIC score ≥5',
+    clue: 'A sick patient with a trigger, prolonged PT and very high D-dimer. Fibrinogen may stay normal in sepsis; watch the trend.',
+    lesson: '/learn/dic',
+    refs: ['isthDic2025'],
+  },
+  {
+    id: 'itp',
+    context: 'Well 4-year-old with bruises and petechiae after a cold.',
+    name: 'ITP',
+    short: 'ITP',
+    pattern: {
+      Platelets: 'down2',
+      Hemoglobin: 'normal',
+      Schistocytes: 'neg',
+      LDH: 'normal',
+      Haptoglobin: 'normal',
+      'PT/INR': 'normal',
+      Fibrinogen: 'normal',
+      'D-dimer': 'normal',
+      Creatinine: 'normal',
+      'AST/ALT': 'normal',
+    },
+    keyTest: 'None: a diagnosis of exclusion',
+    clue: 'Only the platelets are wrong. Everything else, including the smear apart from large platelets, is normal.',
+    lesson: '/learn/itp',
+    refs: ['icrItp2019'],
+  },
+  {
+    id: 'hit',
+    context: 'Day 7 after hip replacement, on enoxaparin; new swollen leg.',
+    name: 'HIT',
+    short: 'HIT',
+    pattern: {
+      Platelets: 'down',
+      Hemoglobin: 'normal',
+      Schistocytes: 'neg',
+      LDH: 'normal',
+      Haptoglobin: 'normal',
+      'PT/INR': 'normal',
+      Fibrinogen: 'normal',
+      'D-dimer': 'up',
+      Creatinine: 'normal',
+      'AST/ALT': 'normal',
+    },
+    keyTest: '4Ts score, then PF4 immunoassay',
+    clue: 'Platelets fall by more than half, 5–10 days into heparin, and rarely below 20. The risk is clotting, not bleeding.',
+    lesson: '/learn/hit',
+    refs: ['ashHit2018', 'lo2006'],
+  },
+  {
+    id: 'hellp',
+    context: '34 weeks pregnant, blood pressure 165/110, right upper quadrant pain.',
+    name: 'HELLP syndrome',
+    short: 'HELLP',
+    pattern: {
+      Platelets: 'down',
+      Hemoglobin: 'down',
+      Schistocytes: 'pos',
+      LDH: 'up',
+      Haptoglobin: 'down',
+      'PT/INR': 'normal',
+      Fibrinogen: 'normal',
+      'D-dimer': 'var',
+      Creatinine: 'var',
+      'AST/ALT': 'up2',
+    },
+    keyTest: 'Pregnancy after 20 weeks or just after delivery, with hypertension and raised liver enzymes',
+    clue: 'Hemolysis, elevated liver enzymes, low platelets in late pregnancy or just after delivery. Delivery is the treatment.',
+    lesson: '/learn/special',
+    refs: [],
+  },
+  {
+    id: 'pseudo',
+    context: 'Well adult at a routine check; no bruising or bleeding.',
+    name: 'Pseudothrombocytopenia',
+    short: 'Pseudo',
+    pattern: {
+      Platelets: 'down',
+      Hemoglobin: 'normal',
+      Schistocytes: 'neg',
+      LDH: 'normal',
+      Haptoglobin: 'normal',
+      'PT/INR': 'normal',
+      Fibrinogen: 'normal',
+      'D-dimer': 'normal',
+      Creatinine: 'normal',
+      'AST/ALT': 'normal',
+    },
+    keyTest: 'Platelet clumps on the smear; normal count in a citrate tube',
+    clue: 'A well patient with a low EDTA count and no bleeding. Looks like ITP on numbers alone; the smear tells them apart.',
+    lesson: '/learn/approach',
+    refs: [],
+  },
+];

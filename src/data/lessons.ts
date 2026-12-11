@@ -1,4 +1,5 @@
 import type { RefId } from './references';
+import type { VisualSpec } from '@/components/visuals/VisualBlock';
 
 export interface QuizOption {
   text: string;
@@ -18,6 +19,8 @@ export interface LessonSection {
   body?: string[];
   bullets?: string[];
   table?: { headers: string[]; rows: string[][] };
+  /** Interactive visual shown at the end of this section. */
+  visual?: VisualSpec;
 }
 
 export interface Lesson {
@@ -42,6 +45,7 @@ export const lessons: Lesson[] = [
     sections: [
       {
         heading: 'Five questions, in order',
+        visual: { kind: 'diagnosticMap' },
         bullets: [
           '**Is it real?** Look at the smear. Platelet clumps in EDTA (pseudothrombocytopenia) give a falsely low count; repeat in a citrate tube.',
           '**Isolated, or with other cytopenias?** Isolated thrombocytopenia with a normal smear points to ITP, drugs or an inherited cause. Two or three low lines point to marrow disease, sepsis, hypersplenism or B12/folate deficiency.',
@@ -52,6 +56,7 @@ export const lessons: Lesson[] = [
       },
       {
         heading: 'Pattern recognition',
+        visual: { kind: 'smear' },
         table: {
           headers: ['Pattern', 'Smear', 'Clotting tests', 'Think of'],
           rows: [
@@ -126,6 +131,7 @@ export const lessons: Lesson[] = [
       },
       {
         heading: 'Causes',
+        visual: { kind: 'fingerprints' },
         table: {
           headers: ['Cause', 'Clue', 'Key test', 'Treatment'],
           rows: [
@@ -206,6 +212,7 @@ export const lessons: Lesson[] = [
     sections: [
       {
         heading: 'Mechanism',
+        visual: { kind: 'mechanism', focus: 'ttp' },
         body: [
           'ADAMTS13 cuts von Willebrand factor (VWF) multimers. When its activity falls below 10%, ultra-large VWF strings trap platelets in small vessels of the brain, heart, kidneys and gut.',
           '**Immune TTP (iTTP)** is caused by autoantibodies against ADAMTS13 and accounts for most adult cases. **Congenital TTP (cTTP, Upshaw-Schulman syndrome)** is caused by variants in both ADAMTS13 genes. cTTP can present with severe neonatal jaundice, in childhood, or for the first time in pregnancy.',
@@ -213,6 +220,7 @@ export const lessons: Lesson[] = [
       },
       {
         heading: 'Diagnosis (ISTH 2020)',
+        visual: { kind: 'smear', film: 'ttp' },
         bullets: [
           'Estimate pretest probability with **PLASMIC** (adults) or the **French score**. High: PLASMIC 6–7 or French 2.',
           'Send **ADAMTS13 activity and inhibitor / anti-ADAMTS13 IgG** before plasma.',
@@ -318,6 +326,7 @@ export const lessons: Lesson[] = [
     sections: [
       {
         heading: 'STEC-HUS: the common one',
+        visual: { kind: 'mechanism', focus: 'hus' },
         bullets: [
           'Most HUS in children follows Shiga toxin-producing E. coli (often O157:H7). Peak age is under 5 years.',
           'Bloody diarrhea comes first; HUS typically starts 5–10 days after diarrhea begins, when the diarrhea may already be improving.',
@@ -428,6 +437,7 @@ export const lessons: Lesson[] = [
     sections: [
       {
         heading: 'The 2025 ISTH definition',
+        visual: { kind: 'mechanism', focus: 'dic' },
         body: [
           '"An acquired, life-threatening intravascular disorder characterized by systemic coagulation activation, dysregulated fibrinolysis, and endothelial injury, resulting in microthrombosis. DIC arises from various underlying etiologies and progresses from a potentially asymptomatic early phase to an advanced phase with hemorrhage and/or organ dysfunction."',
           'The update splits DIC into an **early phase** (detected with cause-specific criteria such as the sepsis-induced coagulopathy score) and **overt DIC** (the revised overt score). The aim is to act before the advanced phase.',
@@ -435,6 +445,7 @@ export const lessons: Lesson[] = [
       },
       {
         heading: 'Scores',
+        visual: { kind: 'dicTimeline' },
         table: {
           headers: ['Item', 'Overt DIC (ISTH 2025)', 'SIC (sepsis, early phase)'],
           rows: [
@@ -530,6 +541,7 @@ export const lessons: Lesson[] = [
     sections: [
       {
         heading: 'Diagnosis and phases',
+        visual: { kind: 'mechanism', focus: 'itp' },
         bullets: [
           'Isolated thrombocytopenia (<100 ×10⁹/L) with a normal smear apart from large platelets, and no other cause. There is no confirmatory test.',
           'Adults: test for HIV and hepatitis C; consider H. pylori. Bone marrow only for atypical features (other cytopenias, systemic symptoms, abnormal smear, no response to treatment).',
@@ -620,12 +632,14 @@ export const lessons: Lesson[] = [
     sections: [
       {
         heading: 'Mechanism',
+        visual: { kind: 'mechanism', focus: 'hit' },
         body: [
           'IgG antibodies against platelet factor 4 (PF4)–heparin complexes activate platelets through FcγRIIa. The result is a falling count and **thrombosis** (venous more than arterial). Bleeding is unusual, and counts rarely fall below 20 ×10⁹/L.',
         ],
       },
       {
         heading: 'Timing',
+        visual: { kind: 'plateletTimeline' },
         bullets: [
           'Typical: 5–10 days after starting heparin.',
           'Rapid onset (within 24 hours): heparin exposure in the previous 30 days, sometimes up to 100 days.',
