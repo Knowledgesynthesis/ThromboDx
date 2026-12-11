@@ -1,136 +1,66 @@
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/Card';
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/Alert';
-import { Badge } from '@/components/ui/Badge';
+import { Link } from 'react-router-dom';
+import { CheckCircle2, Clock, GraduationCap } from 'lucide-react';
+import { lessons, allQuestions } from '@/data/lessons';
+import { useAppStore } from '@/store';
+import { Button } from '@/components/ui/Button';
+import { lessonScore } from '@/lib/progress';
 
 export function Learn() {
+  const { progress } = useAppStore();
+  const total = lessonScore(progress.assessmentScores, allQuestions.map((q) => q.id));
+
   return (
     <div className="max-w-5xl mx-auto space-y-6">
       <div>
-        <h1 className="text-3xl font-bold mb-2">Educational Content</h1>
+        <h1 className="text-3xl font-bold mb-2">Learn</h1>
         <p className="text-muted-foreground">
-          Comprehensive lessons on hemostasis, coagulation, and thrombotic disorders
+          Eight short modules, in the order you would think at the bedside. Each ends with questions that explain every
+          option. Then test yourself on the mastery exam.
         </p>
       </div>
 
-      <Alert variant="info">
-        <AlertTitle>Content Library Expanding</AlertTitle>
-        <AlertDescription>
-          Educational modules are being added progressively. Core comparison and calculator tools
-          are already available.
-        </AlertDescription>
-      </Alert>
-
-      <div className="space-y-4">
-        <h2 className="text-xl font-semibold">Curriculum Outline</h2>
-
-        <Card>
-          <CardHeader>
-            <div className="flex items-start justify-between">
-              <CardTitle className="text-lg">Module 1: Hemostasis Fundamentals</CardTitle>
-              <Badge variant="outline">Foundation</Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            <p className="text-muted-foreground">Prerequisites for understanding DIC, TTP, ITP, and HUS</p>
-            <ul className="space-y-1 pl-4">
-              <li>• Primary hemostasis and platelet physiology</li>
-              <li>• Secondary hemostasis and coagulation cascade</li>
-              <li>• Fibrinolysis and D-dimer formation</li>
-              <li>• Laboratory interpretation basics</li>
-            </ul>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <div className="flex items-start justify-between">
-              <CardTitle className="text-lg">Module 2: Microangiopathic Hemolytic Anemia</CardTitle>
-              <Badge variant="outline">Core</Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            <p className="text-muted-foreground">Understanding MAHA and schistocytes</p>
-            <ul className="space-y-1 pl-4">
-              <li>• Pathophysiology of mechanical hemolysis</li>
-              <li>• Peripheral smear recognition</li>
-              <li>• LDH, haptoglobin, and indirect bilirubin</li>
-              <li>• MAHA differential diagnosis</li>
-            </ul>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <div className="flex items-start justify-between">
-              <CardTitle className="text-lg">Module 3: Disseminated Intravascular Coagulation</CardTitle>
-              <Badge variant="outline">Advanced</Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            <p className="text-muted-foreground">Consumptive coagulopathy in critical illness</p>
-            <ul className="space-y-1 pl-4">
-              <li>• Pathophysiology of thrombin generation</li>
-              <li>• Overt vs non-overt DIC</li>
-              <li>• ISTH scoring system in detail</li>
-              <li>• Management and transfusion strategies</li>
-            </ul>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <div className="flex items-start justify-between">
-              <CardTitle className="text-lg">Module 4: Thrombotic Thrombocytopenic Purpura</CardTitle>
-              <Badge variant="outline">Advanced</Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            <p className="text-muted-foreground">ADAMTS13 deficiency and ultra-large vWF multimers</p>
-            <ul className="space-y-1 pl-4">
-              <li>• ADAMTS13 biology and testing</li>
-              <li>• Acquired vs hereditary TTP</li>
-              <li>• PLASMIC score application</li>
-              <li>• Plasma exchange and caplacizumab</li>
-            </ul>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <div className="flex items-start justify-between">
-              <CardTitle className="text-lg">Module 5: Immune Thrombocytopenia</CardTitle>
-              <Badge variant="outline">Core</Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            <p className="text-muted-foreground">Platelet destruction and management</p>
-            <ul className="space-y-1 pl-4">
-              <li>• Primary vs secondary ITP</li>
-              <li>• Diagnosis of exclusion</li>
-              <li>• Treatment thresholds and options</li>
-              <li>• Bleeding risk assessment</li>
-            </ul>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <div className="flex items-start justify-between">
-              <CardTitle className="text-lg">Module 6: Hemolytic Uremic Syndrome</CardTitle>
-              <Badge variant="outline">Advanced</Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-2 text-sm">
-            <p className="text-muted-foreground">STEC-HUS and complement-mediated aHUS</p>
-            <ul className="space-y-1 pl-4">
-              <li>• Shiga toxin pathophysiology</li>
-              <li>• Complement pathway dysregulation</li>
-              <li>• Antibiotic considerations in STEC-HUS</li>
-              <li>• Eculizumab in atypical HUS</li>
-            </ul>
-          </CardContent>
-        </Card>
+      <div className="rounded-lg border bg-card p-4 flex flex-col sm:flex-row sm:items-center gap-3 justify-between">
+        <div>
+          <p className="font-semibold">Your progress</p>
+          <p className="text-sm text-muted-foreground">
+            {total.answered} of {total.total} questions answered, {total.correct} correct.
+          </p>
+        </div>
+        <Link to="/quiz">
+          <Button className="w-full sm:w-auto">
+            <GraduationCap className="h-4 w-4 mr-2" /> Mastery exam
+          </Button>
+        </Link>
       </div>
+
+      <ol className="grid md:grid-cols-2 gap-4">
+        {lessons.map((lesson) => {
+          const s = lessonScore(progress.assessmentScores, lesson.quiz.map((q) => q.id));
+          const done = progress.completedLessons.includes(lesson.id);
+          return (
+            <li key={lesson.id}>
+              <Link
+                to={`/learn/${lesson.id}`}
+                className="block h-full rounded-lg border bg-card p-5 hover:border-primary/60 hover:shadow-md transition"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <h2 className="font-semibold text-lg">{lesson.title}</h2>
+                  {done && <CheckCircle2 className="h-5 w-5 text-green-600 shrink-0" aria-label="Completed" />}
+                </div>
+                <p className="text-sm text-muted-foreground mt-2">{lesson.goal}</p>
+                <div className="flex items-center gap-4 mt-3 text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1">
+                    <Clock className="h-3.5 w-3.5" /> {lesson.minutes} min
+                  </span>
+                  <span>
+                    Questions: {s.correct}/{s.total} correct
+                  </span>
+                </div>
+              </Link>
+            </li>
+          );
+        })}
+      </ol>
     </div>
   );
 }

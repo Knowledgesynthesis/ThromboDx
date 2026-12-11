@@ -9,11 +9,11 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.ico', 'apple-touch-icon.png', 'masked-icon.svg'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       manifest: {
-        name: 'ThromboLens - Hematology Education',
+        name: 'ThromboLens',
         short_name: 'ThromboLens',
-        description: 'Master DIC, TTP, ITP, HUS—from smear to systems',
+        description: 'Evidence-based lessons, cases and calculators for TTP, HUS, DIC, ITP and HIT',
         theme_color: '#1e293b',
         background_color: '#0f172a',
         display: 'standalone',
@@ -26,12 +26,14 @@ export default defineConfig({
           {
             src: 'pwa-512x512.png',
             sizes: '512x512',
-            type: 'image/png'
+            type: 'image/png',
+            purpose: 'any maskable'
           }
         ]
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        navigateFallback: '/index.html',
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

@@ -5,6 +5,7 @@ import {
   Calculator,
   FlaskConical,
   Microscope,
+  GraduationCap,
   FileText,
   Settings,
   X,
@@ -13,14 +14,16 @@ import {
 import { Button } from '@/components/ui/Button';
 import { useAppStore } from '@/store';
 import { cn } from '@/lib/utils';
+import { REVIEW_DATE } from '@/data/references';
 
 const navigation = [
   { name: 'Home', to: '/', icon: Home },
-  { name: 'Comparison Table', to: '/compare', icon: GitCompare },
-  { name: 'Calculators', to: '/calculators', icon: Calculator },
-  { name: 'Lab Interpreter', to: '/lab-interpreter', icon: FlaskConical },
+  { name: 'Lessons', to: '/learn', icon: BookOpen },
   { name: 'Cases', to: '/cases', icon: Microscope },
-  { name: 'Learn', to: '/learn', icon: BookOpen },
+  { name: 'Mastery exam', to: '/quiz', icon: GraduationCap },
+  { name: 'Workup navigator', to: '/workup', icon: FlaskConical },
+  { name: 'Calculators', to: '/calculators', icon: Calculator },
+  { name: 'Comparison table', to: '/compare', icon: GitCompare },
   { name: 'References', to: '/references', icon: FileText },
   { name: 'Settings', to: '/settings', icon: Settings },
 ];
@@ -65,6 +68,7 @@ export function Sidebar() {
               <NavLink
                 key={item.name}
                 to={item.to}
+                end={item.to === '/'}
                 onClick={() => setSidebarOpen(false)}
                 className={({ isActive }) =>
                   cn(
@@ -83,10 +87,7 @@ export function Sidebar() {
 
           {/* Footer */}
           <div className="border-t p-4">
-            <p className="text-xs text-muted-foreground">
-              Educational tool for hematology learning
-            </p>
-            <p className="text-xs text-muted-foreground mt-1">v1.0.0</p>
+            <p className="text-xs text-muted-foreground">Content reviewed {REVIEW_DATE}</p>
           </div>
         </div>
       </aside>
