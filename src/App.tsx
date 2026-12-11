@@ -13,6 +13,7 @@ import { CasePlayer } from '@/pages/CasePlayer';
 import { Learn } from '@/pages/Learn';
 import { References } from '@/pages/References';
 import { Settings } from '@/pages/Settings';
+import { VisualLab } from '@/pages/VisualLab';
 import { useEffect } from 'react';
 import { useAppStore } from '@/store';
 
@@ -81,6 +82,7 @@ function App() {
                 <Route path="/cases/:id" element={<CasePlayer />} />
                 <Route path="/learn" element={<Learn />} />
                 <Route path="/learn/:id" element={<Lesson />} />
+                <Route path="/visual" element={<VisualLab />} />
                 <Route path="/quiz" element={<Quiz />} />
                 <Route path="/references" element={<References />} />
                 <Route path="/settings" element={<Settings />} />

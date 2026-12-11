@@ -313,6 +313,49 @@ export const refs = {
     topic: 'HIT',
     note: 'Anti-PF4 disorder without heparin: detected by ELISA, missed by rapid immunoassays.',
   },
+  icsh2021: {
+    id: 'icsh2021',
+    short: 'ICSH schistocytes 2021',
+    citation:
+      "Zini G, d'Onofrio G, Erber WN, et al. 2021 update of the 2012 ICSH Recommendations for identification, diagnostic value, and quantitation of schistocytes: impact and revisions. Int J Lab Hematol. 2021;43(6):1264-1271.",
+    doi: '10.1111/ijlh.13682',
+    pmid: '34431220',
+    year: 2021,
+    topic: 'General',
+    note: 'Reference range ≤1% schistocytes in adults and full-term neonates; >1% is suspicious for TMA; preterm infants normal up to 5%. No automated fragment count (FRC) helps exclude schistocytes.',
+  },
+  joly2017: {
+    id: 'joly2017',
+    short: 'TTP review 2017',
+    citation:
+      'Joly BS, Coppo P, Veyradier A. Thrombotic thrombocytopenic purpura. Blood. 2017;129(21):2836-2846.',
+    doi: '10.1182/blood-2016-10-709857',
+    pmid: '28416507',
+    year: 2017,
+    topic: 'TTP',
+    note: 'Severe ADAMTS13 deficiency, usually autoantibody-mediated, leaves ultra-large VWF uncleaved; platelet-rich microthrombi cause organ ischemia.',
+  },
+  greinacher2015: {
+    id: 'greinacher2015',
+    short: 'HIT clinical review 2015',
+    citation: 'Greinacher A. Clinical practice. Heparin-induced thrombocytopenia. N Engl J Med. 2015;373(3):252-261.',
+    doi: '10.1056/NEJMcp1411910',
+    pmid: '26176382',
+    year: 2015,
+    topic: 'HIT',
+    note: 'IgG against PF4–heparin complexes activates platelets through FcγRIIa, causing thrombin generation and thrombosis.',
+  },
+  lilloLeLouet2004: {
+    id: 'lilloLeLouet2004',
+    short: 'HIT after bypass 2004',
+    citation:
+      'Lillo-Le Louët A, Boutouyrie P, Alhenc-Gelas M, et al. Diagnostic score for heparin-induced thrombocytopenia after cardiopulmonary bypass. J Thromb Haemost. 2004;2(11):1882-1888.',
+    doi: '10.1111/j.1538-7836.2004.00949.x',
+    pmid: '15550015',
+    year: 2004,
+    topic: 'HIT',
+    note: 'After bypass, a biphasic platelet course (recovery then a new fall) and a fall starting 5 or more days after surgery were independent predictors of HIT.',
+  },
 } satisfies Record<string, Ref>;
 
 export type RefId = keyof typeof refs;

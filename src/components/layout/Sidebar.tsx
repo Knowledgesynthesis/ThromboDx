@@ -10,6 +10,7 @@ import {
   Settings,
   X,
   GitCompare,
+  Eye,
 } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useAppStore } from '@/store';
@@ -19,6 +20,7 @@ import { REVIEW_DATE } from '@/data/references';
 const navigation = [
   { name: 'Home', to: '/', icon: Home },
   { name: 'Lessons', to: '/learn', icon: BookOpen },
+  { name: 'Visual lab', to: '/visual', icon: Eye },
   { name: 'Cases', to: '/cases', icon: Microscope },
   { name: 'Mastery exam', to: '/quiz', icon: GraduationCap },
   { name: 'Workup navigator', to: '/workup', icon: FlaskConical },

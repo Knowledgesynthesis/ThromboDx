@@ -109,6 +109,21 @@ export function fourTsThrombocytopeniaPoints(baseline: number, nadir: number): P
   return 0;
 }
 
+export type HeparinExposure = 'none' | 'within30' | '30to100';
+
+/**
+ * Points for the "Timing" item (Lo 2006). onsetDay counts from the first heparin dose (day 0).
+ * The original table scores a fall "<4 days without recent exposure" as 0 and days 5–10 as 2;
+ * day 4 is not covered, so it is scored 0 here as the closer band.
+ */
+export function fourTsTimingPoints(onsetDay: number, exposure: HeparinExposure, countsClear = true): Pts {
+  if (onsetDay <= 1 && exposure === 'within30') return 2;
+  if (onsetDay <= 1 && exposure === '30to100') return 1;
+  if (onsetDay >= 5 && onsetDay <= 10) return countsClear ? 2 : 1;
+  if (onsetDay > 10) return 1;
+  return 0;
+}
+
 export function fourTsScore(i: FourTsInput) {
   const score = i.thrombocytopenia + i.timing + i.thrombosis + i.otherCauses;
   const band: Band = score >= 6 ? 'high' : score >= 4 ? 'intermediate' : 'low';

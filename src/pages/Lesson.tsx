@@ -5,6 +5,7 @@ import { useAppStore } from '@/store';
 import { Rich } from '@/components/learn/Rich';
 import { QuestionCard } from '@/components/learn/QuestionCard';
 import { RefList } from '@/components/learn/RefList';
+import { VisualBlock } from '@/components/visuals/VisualBlock';
 import { Button } from '@/components/ui/Button';
 import { lessonScore } from '@/lib/progress';
 
@@ -91,6 +92,7 @@ export function Lesson() {
               </table>
             </div>
           )}
+          {section.visual && <VisualBlock spec={section.visual} />}
         </section>
       ))}
 

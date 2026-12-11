@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, BookOpen, Calculator, FlaskConical, GitCompare, GraduationCap, Microscope } from 'lucide-react';
+import { ArrowRight, BookOpen, Calculator, Eye, FlaskConical, GitCompare, GraduationCap, Microscope } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
 import { useAppStore } from '@/store';
 import { lessons, allQuestions } from '@/data/lessons';
@@ -9,6 +9,15 @@ const steps = [
   { n: 1, title: 'Lessons', text: 'Eight short modules, each ending with explained questions.', to: '/learn', icon: BookOpen },
   { n: 2, title: 'Cases', text: 'Work through real decisions with feedback at every step.', to: '/cases', icon: Microscope },
   { n: 3, title: 'Mastery exam', text: `All ${allQuestions.length} questions, shuffled, scored by module.`, to: '/quiz', icon: GraduationCap },
+];
+
+const visuals = [
+  { title: 'Diagnostic map', text: 'Route a low count to its cause, one question at a time.', hash: 'map' },
+  { title: 'Mechanism explorer', text: 'Watch TTP, HUS, DIC, ITP and HIT unfold in a vessel.', hash: 'mechanisms' },
+  { title: 'Smear lab', text: 'Name cells on six films and count schistocytes.', hash: 'smear' },
+  { title: 'Lab fingerprints', text: 'Compare lab patterns, then name the unknown.', hash: 'fingerprints' },
+  { title: 'Platelet timeline', text: 'Move the fall and watch the 4Ts change live.', hash: 'hit-timeline' },
+  { title: 'DIC over time', text: 'See SIC turn positive a day before overt DIC.', hash: 'dic-timeline' },
 ];
 
 const tools = [
@@ -60,6 +69,29 @@ export function Home() {
           ))}
         </section>
       )}
+
+      <section className="space-y-3">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="text-xl font-semibold flex items-center gap-2">
+            <Eye className="h-5 w-5 text-primary" /> See it first
+          </h2>
+          <Link to="/visual" className="text-sm text-primary hover:underline">
+            Open the visual lab
+          </Link>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+          {visuals.map((v) => (
+            <Link
+              key={v.hash}
+              to={`/visual#${v.hash}`}
+              className="rounded-lg border-2 border-primary/20 bg-card p-4 hover:border-primary transition-colors group"
+            >
+              <p className="font-semibold group-hover:text-primary">{v.title}</p>
+              <p className="text-sm text-muted-foreground mt-1">{v.text}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-xl font-semibold">Learning path</h2>
