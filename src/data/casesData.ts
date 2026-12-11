@@ -608,8 +608,8 @@ export const cases: ClinicalCase[] = [
         question: {
           prompt: 'What anticoagulation plan fits?',
           options: [
-            { text: 'Stop anticoagulation now that platelets have recovered', why: 'HIT with thrombosis needs about 3 months of anticoagulation.' },
-            { text: 'A DOAC (or warfarin with overlap) for 3 months; record HIT as an allergy', correct: true, why: 'Warfarin is started only after platelet recovery and overlapped with a parenteral drug; a DOAC is an option in stable patients.' },
+            { text: 'Stop anticoagulation now that platelets have recovered', why: 'HIT with thrombosis is treated for typically 3–6 months.' },
+            { text: 'A DOAC (or warfarin with overlap) for at least 3 months; record HIT as an allergy', correct: true, why: 'Warfarin is started only after platelet recovery and overlapped with a parenteral drug; a DOAC is an option in stable patients.' },
             { text: 'Restart heparin prophylaxis at home', why: 'Heparin is avoided after HIT; any future re-exposure needs specialist planning.' },
           ],
         },

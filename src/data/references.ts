@@ -26,7 +26,7 @@ export const refs = {
     pmid: '32914582',
     year: 2020,
     topic: 'TTP',
-    note: 'Pretest probability (PLASMIC/French) + ADAMTS13: <10% confirms, ≥20% argues against, 10–20% indeterminate.',
+    note: 'Pretest probability (PLASMIC/French) + ADAMTS13: <10% confirms, ≥20% argues against, 10–20% equivocal (clinical judgment). Table 1 gives the PLASMIC and French risk bands.',
   },
   isthTtpTx2020: {
     id: 'isthTtpTx2020',
@@ -59,7 +59,7 @@ export const refs = {
     pmid: '28259520',
     year: 2017,
     topic: 'TTP',
-    note: 'Adults only. Predicts severe ADAMTS13 deficiency (≤10%).',
+    note: 'Adults only. Predicts severe ADAMTS13 deficiency (≤10%). Risk by score, as tabulated in ISTH 2020: 0–4, 0–4%; 5, 5–24%; 6–7, 62–82%.',
   },
   french2010: {
     id: 'french2010',
@@ -245,7 +245,7 @@ export const refs = {
     pmid: '31794604',
     year: 2019,
     topic: 'ITP',
-    note: 'Still current for children: observation for no or skin-only bleeding regardless of count.',
+    note: 'Still current for children: observe no or skin-only bleeding regardless of count; if treating, corticosteroids for 7 days or less (strong). Adults: steroids 6 weeks or less including taper.',
   },
   icrItp2019: {
     id: 'icrItp2019',
@@ -267,7 +267,7 @@ export const refs = {
     pmid: '30482768',
     year: 2018,
     topic: 'HIT',
-    note: 'Use 4Ts. Low: no testing or treatment. Intermediate/high: stop all heparin, start a non-heparin anticoagulant, then test.',
+    note: 'Use 4Ts. Low: no testing or treatment. Intermediate/high: stop all heparin, start a non-heparin anticoagulant, then test. Isolated HIT: anticoagulate at least until platelet recovery, not 3 months or more.',
   },
   lo2006: {
     id: 'lo2006',
