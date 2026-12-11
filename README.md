@@ -1,170 +1,45 @@
 # ThromboLens
 
-> Master DIC, TTP, ITP, HUS — from smear to systems
+Evidence-based lessons, cases and bedside tools for the main causes of low platelets: TTP, HUS (STEC and complement-mediated), DIC, ITP and HIT, plus pregnancy and newborn issues.
 
-An interactive, mobile-first educational platform for learning about thrombotic and hemostatic disorders. Built for medical students, residents, fellows, and attending physicians.
+Live site: https://thrombo-lens.vercel.app
 
-## Features
+## What is in it
 
-### 🎯 Core Tools
-- **Comparison Table**: Side-by-side comparison of DIC, TTP, ITP, and HUS
-- **PLASMIC Score Calculator**: Rapid TTP assessment tool with real-time guidance
-- **ISTH DIC Score Calculator**: Validated DIC scoring system
-- **Lab Interpreter**: Interactive lab value interpretation (coming soon)
-- **Clinical Cases**: Branching case studies with real-world scenarios (coming soon)
+| Section | What it does |
+| --- | --- |
+| Lessons (`/learn`) | 8 short modules with tables, pitfalls and 26 explained questions |
+| Cases (`/cases`) | 8 step-by-step cases with feedback on every option and a debrief |
+| Mastery exam (`/quiz`) | All lesson questions, shuffled, scored by module, retry missed |
+| Workup navigator (`/workup`) | Rule-based pattern recognition from a low count to the next test |
+| Calculators (`/calculators`) | PLASMIC + French score, ISTH 2025 overt DIC + SIC, 4Ts |
+| Comparison table (`/compare`) | Six conditions side by side, columns can be toggled |
+| Sources (`/references`) | Every guideline and trial used, with DOI links |
 
-### 🎨 User Experience
-- **Dark Mode**: Optimized for comfortable learning in any lighting
-- **Mobile-First**: Responsive design for learning on the go
-- **Offline-Ready**: PWA technology for access anytime, anywhere
-- **Accessibility**: WCAG 2.2 AA compliant with keyboard navigation and screen reader support
+## Evidence base
 
-### 📚 Educational Content
-- Comprehensive comparison tables with clinical pearls
-- Evidence-based calculator tools with citations
-- Structured curriculum from fundamentals to advanced topics
-- Safety warnings and clinical disclaimers throughout
+Content was checked in December 2026 against: ISTH TTP guidelines (2020) and the 2025 focused update, KDIGO 2017 and the international pediatric aHUS consensus, the ECULISHU trial (2023), ISTH DIC 2025 definition and criteria, SIC (2019), Surviving Sepsis Campaign 2021, ASH ITP 2026 (adults) and 2019 (children), the international ITP consensus 2019, ASH HIT 2018, and PlaNeT-2. All citations are in `src/data/references.ts` with DOI and PMID.
 
-## Technology Stack
+When a guideline changes, update `src/data/references.ts` (and `REVIEW_DATE`), then the lesson in `src/data/lessons.ts`, the affected cases in `src/data/casesData.ts`, and any score in `src/lib/scores.ts`.
 
-- **Frontend**: React 18 + TypeScript
-- **Build Tool**: Vite
-- **Styling**: Tailwind CSS
-- **State Management**: Zustand
-- **Routing**: React Router v6
-- **Icons**: Lucide React
-- **PWA**: vite-plugin-pwa
-
-## Getting Started
-
-### Prerequisites
-- Node.js 18+ and npm
-
-### Installation
+## Development
 
 ```bash
-# Install dependencies
 npm install
-
-# Start development server
-npm run dev
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
+npm run dev       # local server
+npm test          # score math, workup rules and content integrity (Vitest)
+npm run lint
+npm run build     # type check + production build
 ```
 
-## Project Structure
+Stack: React 18, TypeScript, Vite, Tailwind, Zustand, React Router, vite-plugin-pwa. Deployed on Vercel; `vercel.json` rewrites all paths to `index.html` so deep links work.
 
-```
-src/
-├── components/
-│   ├── ui/              # Reusable UI components
-│   ├── calculators/     # Calculator implementations
-│   ├── cases/           # Case study components
-│   └── layout/          # Layout components
-├── data/                # Static data and content
-├── hooks/               # Custom React hooks
-├── lib/                 # Utility functions
-├── pages/               # Page components
-├── store/               # Zustand state management
-├── styles/              # Global styles
-└── types/               # TypeScript type definitions
-```
+## Code map
 
-## Key Features Implemented
+- `src/data/` lessons, cases, comparison table, references (all content)
+- `src/lib/scores.ts` pure score functions (tested)
+- `src/lib/workup.ts` navigator rules (tested)
+- `src/components/calculators/`, `src/components/workup/`, `src/components/learn/` UI
+- `src/pages/` routes
 
-### Calculators
-1. **PLASMIC Score** (v2017)
-   - 7-point scoring system
-   - Risk stratification (low/intermediate/high)
-   - Urgent action guidance for high-risk scores
-   - Complete with references and clinical pearls
-
-2. **ISTH DIC Score** (v2001)
-   - 5-parameter assessment
-   - Risk factor validation
-   - Management recommendations
-   - Serial assessment guidance
-
-### Comparison Table
-- Comprehensive side-by-side comparison
-- 17 categories including triggers, labs, and management
-- Toggle syndrome visibility
-- Clinical pearls and key warnings
-- "Don't miss" alerts for critical conditions
-
-### Settings & Personalization
-- Theme selection (light/dark/system)
-- Unit conversion (US/SI)
-- Learner level customization
-- Learning context selection
-- Progress tracking
-- Accessibility options
-
-## Safety & Clinical Disclaimer
-
-⚠️ **This application is for educational purposes only.** It should not replace clinical judgment or substitute for professional medical advice. Always consult with appropriate specialists and consider the full clinical context when making treatment decisions.
-
-## Educational Philosophy
-
-ThromboLens is built on evidence-based content with:
-- Peer-reviewed literature citations
-- Society guideline references
-- Version dating for all criteria
-- Prominent safety warnings
-- Clinical context emphasis
-
-## Roadmap
-
-### Phase 1: Core Foundation ✅
-- Comparison table
-- PLASMIC calculator
-- DIC calculator
-- Basic navigation and settings
-
-### Phase 2: Enhanced Tools (In Progress)
-- Lab interpreter with probability hints
-- Coagulation panel simulator
-- MAHA fundamentals module
-- Additional calculators
-
-### Phase 3: Interactive Learning (Planned)
-- Branching case studies
-- Assessment engine
-- Spaced repetition system
-- Progress analytics
-
-### Phase 4: Advanced Features (Future)
-- Offline content sync
-- Export to PDF
-- Research mode
-- Multi-language support
-
-## Contributing
-
-This is an educational project. Suggestions for improvements, additional content, or bug reports are welcome.
-
-## License
-
-Educational use only. All clinical content is referenced to original sources.
-
-## References
-
-Key guidelines and literature:
-- PLASMIC Score: Bendapudi PK, et al. Lancet Haematol. 2017
-- ISTH DIC: Taylor FB Jr, et al. Thromb Haemost. 2001
-- TTP Guidelines: Zheng XL, et al. J Thromb Haemost. 2020
-- ITP Guidelines: Neunert C, et al. Blood Adv. 2019
-
-See the References page in the app for complete citations.
-
-## Support
-
-For issues or questions about the application, please file an issue in the repository.
-
----
-
-Built with ❤️ for hematology education
+Made by Bashar Hasan, MD.

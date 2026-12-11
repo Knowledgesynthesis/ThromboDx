@@ -1,222 +1,107 @@
 import { Link } from 'react-router-dom';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/Card';
+import { ArrowRight, BookOpen, Calculator, FlaskConical, GitCompare, GraduationCap, Microscope } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
-import { Alert, AlertTitle, AlertDescription } from '@/components/ui/Alert';
-import { Badge } from '@/components/ui/Badge';
-import {
-  Calculator,
-  GitCompare,
-  FlaskConical,
-  Microscope,
-  BookOpen,
-  ArrowRight,
-} from 'lucide-react';
 import { useAppStore } from '@/store';
+import { lessons, allQuestions } from '@/data/lessons';
+import { cases } from '@/data/casesData';
+
+const steps = [
+  { n: 1, title: 'Lessons', text: 'Eight short modules, each ending with explained questions.', to: '/learn', icon: BookOpen },
+  { n: 2, title: 'Cases', text: 'Work through real decisions with feedback at every step.', to: '/cases', icon: Microscope },
+  { n: 3, title: 'Mastery exam', text: `All ${allQuestions.length} questions, shuffled, scored by module.`, to: '/quiz', icon: GraduationCap },
+];
+
+const tools = [
+  { title: 'Workup navigator', text: 'From a low count to the next test, with the rule shown.', to: '/workup', icon: FlaskConical },
+  { title: 'Calculators', text: 'PLASMIC and French, ISTH DIC 2025 and SIC, 4Ts.', to: '/calculators', icon: Calculator },
+  { title: 'Comparison table', text: 'TTP, HUS, DIC, ITP and HIT side by side.', to: '/compare', icon: GitCompare },
+];
 
 export function Home() {
   const { progress } = useAppStore();
-
-  const features = [
-    {
-      title: 'Comparison Table',
-      description: 'Side-by-side comparison of DIC, TTP, ITP, and HUS',
-      icon: GitCompare,
-      to: '/compare',
-      color: 'text-blue-500',
-    },
-    {
-      title: 'Clinical Calculators',
-      description: 'PLASMIC score, ISTH DIC score, and more',
-      icon: Calculator,
-      to: '/calculators',
-      color: 'text-green-500',
-    },
-    {
-      title: 'Lab Interpreter',
-      description: 'Interactive lab value interpretation',
-      icon: FlaskConical,
-      to: '/lab-interpreter',
-      color: 'text-purple-500',
-    },
-    {
-      title: 'Case Studies',
-      description: 'Real-world clinical scenarios with branching paths',
-      icon: Microscope,
-      to: '/cases',
-      color: 'text-orange-500',
-    },
-    {
-      title: 'Educational Content',
-      description: 'Comprehensive lessons and learning modules',
-      icon: BookOpen,
-      to: '/learn',
-      color: 'text-pink-500',
-    },
-  ];
+  const answered = allQuestions.filter((q) => progress.assessmentScores[`q:${q.id}`] !== undefined).length;
+  const correct = allQuestions.filter((q) => progress.assessmentScores[`q:${q.id}`] === 1).length;
+  const nextLesson = lessons.find((l) => !progress.completedLessons.includes(l.id));
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
-      {/* Hero Section */}
-      <div className="space-y-4">
-        <div className="flex items-center space-x-3">
-          <h1 className="text-4xl font-bold">ThromboLens</h1>
-          <Badge variant="default">v1.0</Badge>
+    <div className="max-w-5xl mx-auto space-y-10">
+      <section className="space-y-4">
+        <h1 className="text-3xl sm:text-4xl font-bold">Low platelets, clearly reasoned</h1>
+        <p className="text-lg text-muted-foreground max-w-3xl">
+          TTP, HUS, DIC, ITP and HIT, taught from current ISTH, ASH, KDIGO and Surviving Sepsis guidance. Learn the
+          pattern, practise the decision, then test yourself until you get it right.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link to={nextLesson ? `/learn/${nextLesson.id}` : '/quiz'}>
+            <Button size="lg">
+              {progress.completedLessons.length === 0 ? 'Start the first lesson' : nextLesson ? `Continue: ${nextLesson.title}` : 'Take the mastery exam'}
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Button>
+          </Link>
+          <Link to="/workup">
+            <Button size="lg" variant="outline">
+              Open the workup navigator
+            </Button>
+          </Link>
         </div>
-        <p className="text-xl text-muted-foreground">
-          Master DIC, TTP, ITP, HUS — from smear to systems
-        </p>
-        <p className="text-muted-foreground max-w-2xl">
-          An interactive educational platform for learning about thrombotic and hemostatic disorders.
-          From medical students to attendings, build your diagnostic and management skills with
-          evidence-based tools and real-world cases.
-        </p>
-      </div>
+      </section>
 
-      {/* Critical Safety Alert */}
-      <Alert variant="destructive">
-        <AlertTitle>⚠️ Clinical Disclaimer</AlertTitle>
-        <AlertDescription>
-          This application is for educational purposes only and should not replace clinical judgment
-          or substitute for professional medical advice. Always consult with appropriate specialists
-          and consider the full clinical context when making treatment decisions. In emergency situations,
-          contact your local emergency services immediately.
-        </AlertDescription>
-      </Alert>
-
-      {/* Progress Card */}
-      {progress.completedLessons.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Your Progress</CardTitle>
-            <CardDescription>Continue your learning journey</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="text-center p-4 rounded-lg bg-muted/50">
-                <div className="text-2xl font-bold">{progress.completedLessons.length}</div>
-                <div className="text-sm text-muted-foreground">Lessons</div>
-              </div>
-              <div className="text-center p-4 rounded-lg bg-muted/50">
-                <div className="text-2xl font-bold">{progress.completedCases.length}</div>
-                <div className="text-sm text-muted-foreground">Cases</div>
-              </div>
-              <div className="text-center p-4 rounded-lg bg-muted/50">
-                <div className="text-2xl font-bold">{progress.masteredTopics.length}</div>
-                <div className="text-sm text-muted-foreground">Topics</div>
-              </div>
-              <div className="text-center p-4 rounded-lg bg-muted/50">
-                <div className="text-2xl font-bold">{Math.floor(progress.totalTimeMinutes / 60)}h</div>
-                <div className="text-sm text-muted-foreground">Study Time</div>
-              </div>
+      {(progress.completedLessons.length > 0 || answered > 0) && (
+        <section className="grid grid-cols-3 gap-3">
+          {[
+            [`${progress.completedLessons.filter((id) => lessons.some((l) => l.id === id)).length}/${lessons.length}`, 'Lessons done'],
+            [`${progress.completedCases.filter((id) => cases.some((c) => c.id === id)).length}/${cases.length}`, 'Cases done'],
+            [answered ? `${Math.round((correct / answered) * 100)}%` : '–', `Correct of ${answered} answered`],
+          ].map(([v, l]) => (
+            <div key={l} className="rounded-lg border bg-card p-4 text-center">
+              <div className="text-2xl font-bold tabular-nums">{v}</div>
+              <div className="text-xs text-muted-foreground">{l}</div>
             </div>
-          </CardContent>
-        </Card>
+          ))}
+        </section>
       )}
 
-      {/* Features Grid */}
-      <div className="grid md:grid-cols-2 gap-6">
-        {features.map((feature) => {
-          const Icon = feature.icon;
-          return (
-            <Card key={feature.to} className="hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <div className="flex items-start justify-between">
-                  <Icon className={`h-8 w-8 ${feature.color}`} />
-                </div>
-                <CardTitle className="mt-4">{feature.title}</CardTitle>
-                <CardDescription>{feature.description}</CardDescription>
-              </CardHeader>
-              <CardContent>
-                <Link to={feature.to}>
-                  <Button variant="outline" className="w-full group">
-                    Explore
-                    <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
-                  </Button>
-                </Link>
-              </CardContent>
-            </Card>
-          );
-        })}
-      </div>
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Learning path</h2>
+        <div className="grid md:grid-cols-3 gap-4">
+          {steps.map((s) => (
+            <Link key={s.to} to={s.to} className="rounded-lg border bg-card p-5 hover:border-primary transition-colors group">
+              <div className="flex items-center gap-3">
+                <span className="h-8 w-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">
+                  {s.n}
+                </span>
+                <s.icon className="h-5 w-5 text-muted-foreground" />
+              </div>
+              <p className="font-semibold mt-3 group-hover:text-primary">{s.title}</p>
+              <p className="text-sm text-muted-foreground mt-1">{s.text}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-      {/* Quick Start Section */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Quick Start Guide</CardTitle>
-          <CardDescription>New to ThromboLens? Start here</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="space-y-3">
-            <div className="flex items-start space-x-3">
-              <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">
-                1
-              </div>
-              <div>
-                <p className="font-medium">Review the Comparison Table</p>
-                <p className="text-sm text-muted-foreground">
-                  Get oriented with side-by-side features of DIC, TTP, ITP, and HUS
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start space-x-3">
-              <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">
-                2
-              </div>
-              <div>
-                <p className="font-medium">Try the Clinical Calculators</p>
-                <p className="text-sm text-muted-foreground">
-                  Practice with PLASMIC and ISTH DIC scoring tools
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start space-x-3">
-              <div className="flex-shrink-0 w-6 h-6 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-sm font-bold">
-                3
-              </div>
-              <div>
-                <p className="font-medium">Work Through Cases</p>
-                <p className="text-sm text-muted-foreground">
-                  Apply your knowledge with realistic clinical scenarios
-                </p>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <section className="space-y-3">
+        <h2 className="text-xl font-semibold">Bedside tools</h2>
+        <div className="grid md:grid-cols-3 gap-4">
+          {tools.map((t) => (
+            <Link key={t.to} to={t.to} className="rounded-lg border bg-card p-5 hover:border-primary transition-colors group">
+              <t.icon className="h-6 w-6 text-primary" />
+              <p className="font-semibold mt-3 group-hover:text-primary">{t.title}</p>
+              <p className="text-sm text-muted-foreground mt-1">{t.text}</p>
+            </Link>
+          ))}
+        </div>
+      </section>
 
-      {/* Key Features */}
-      <div className="grid md:grid-cols-3 gap-4">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">🌙 Dark Mode</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              Optimized for comfortable learning in any lighting condition
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">📱 Mobile-First</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              Learn on the go with responsive design for all devices
-            </p>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">🔒 Offline-Ready</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              Access content anytime with progressive web app technology
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+      <section className="rounded-lg border bg-muted/30 p-5 space-y-2">
+        <h2 className="font-semibold">Five rules that prevent most errors</h2>
+        <ol className="list-decimal pl-5 text-sm space-y-1">
+          <li>Look at the smear yourself: clumping, schistocytes, blasts.</li>
+          <li>DAT-negative hemolysis with schistocytes and low platelets is TTP until ADAMTS13 says otherwise.</li>
+          <li>Send ADAMTS13 before the first plasma, and do not give platelets in TTP unless bleeding.</li>
+          <li>Treat the cause of DIC; transfuse for bleeding or procedures, not for numbers.</li>
+          <li>Intermediate or high 4Ts: stop every heparin and start a non-heparin anticoagulant.</li>
+        </ol>
+      </section>
     </div>
   );
 }

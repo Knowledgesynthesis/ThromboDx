@@ -1,694 +1,626 @@
-import type { Case } from '@/types';
+import type { RefId } from '@/data/references';
 
-export const cases: Case[] = [
+export interface CaseLab {
+  name: string;
+  value: string;
+  flag?: 'H' | 'L';
+}
+
+export interface CaseOption {
+  text: string;
+  correct?: boolean;
+  why: string;
+}
+
+export interface CaseStep {
+  label: string;
+  text: string;
+  labs?: CaseLab[];
+  question?: { prompt: string; options: CaseOption[] };
+  /** What happened next, shown after the question is answered */
+  after?: string;
+}
+
+export interface ClinicalCase {
+  id: string;
+  title: string;
+  topic: string;
+  patient: 'Adult' | 'Child' | 'Pregnancy';
+  lessonId: string;
+  summary: string;
+  steps: CaseStep[];
+  takeaways: string[];
+  refs: RefId[];
+}
+
+export const cases: ClinicalCase[] = [
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'case-ittp',
+    title: 'Confusion and purpura in a young adult',
+    topic: 'Immune TTP',
+    patient: 'Adult',
+    lessonId: 'ttp',
+    summary: 'A 36-year-old woman with headache, word-finding difficulty and new bruising.',
+    steps: [
+      {
+        label: 'Emergency department',
+        text: 'Two days of headache and fatigue; this morning she could not find her words for 10 minutes. Petechiae on both legs. Blood pressure 132/84, afebrile. No medications, no cancer history, not pregnant.',
+        labs: [
+          { name: 'Hemoglobin', value: '7.6 g/dL', flag: 'L' },
+          { name: 'MCV', value: '94 fL' },
+          { name: 'Platelets', value: '11 ×10⁹/L', flag: 'L' },
+          { name: 'Reticulocytes', value: '7.8%', flag: 'H' },
+          { name: 'LDH', value: '1,480 U/L', flag: 'H' },
+          { name: 'Haptoglobin', value: '<10 mg/dL', flag: 'L' },
+          { name: 'Indirect bilirubin', value: '2.6 mg/dL', flag: 'H' },
+          { name: 'DAT', value: 'Negative' },
+          { name: 'INR', value: '1.1' },
+          { name: 'Creatinine', value: '1.1 mg/dL (97 µmol/L)' },
+          { name: 'Smear', value: 'Schistocytes 3–4 per high-power field' },
+        ],
+        question: {
+          prompt: 'What is her PLASMIC score?',
+          options: [
+            { text: '7', why: 'MCV is 94 fL, so the MCV <90 item scores 0.' },
+            { text: '6 (high)', correct: true, why: 'Platelets <30, hemolysis, no active cancer, no transplant, INR <1.5 and creatinine <2.0 mg/dL score 1 each; MCV ≥90 scores 0. Her French score is also 2 (platelets <30, creatinine ≤2.26 mg/dL).' },
+            { text: '5 (intermediate)', why: 'Count again: six of the seven items are present.' },
+            { text: 'PLASMIC does not apply', why: 'She is an adult and not pregnant, so PLASMIC applies.' },
+          ],
+        },
+      },
+      {
+        label: 'Same hour',
+        text: 'ADAMTS13 activity is sent out; the result will take 2 days. The team asks what to start now.',
+        question: {
+          prompt: 'What is the best plan before the ADAMTS13 result?',
+          options: [
+            { text: 'Transfuse platelets to 50 ×10⁹/L first, then decide', why: 'Platelet transfusion is avoided in TTP unless bleeding is life-threatening.' },
+            { text: 'Wait for ADAMTS13 because treatment has risks', why: 'Untreated TTP has very high early mortality. A high pretest probability means start now (ISTH 2020).' },
+            { text: 'Draw ADAMTS13, then start plasma exchange and corticosteroids today; add caplacizumab and rituximab', correct: true, why: 'Plasma exchange with steroids is a strong recommendation; ISTH 2020 suggests caplacizumab and rituximab in the first episode. The sample must be drawn before any plasma.' },
+            { text: 'Plasma infusion only, plasma exchange if she worsens', why: 'Plasma infusion is a bridge when exchange is delayed, not a substitute.' },
+          ],
+        },
+        after: 'Plasma exchange starts 4 hours later through a dialysis catheter placed without platelet transfusion. Methylprednisolone, caplacizumab and rituximab are started.',
+      },
+      {
+        label: 'Day 2',
+        text: 'ADAMTS13 activity <5% with a positive inhibitor. Troponin is mildly raised.',
+        question: {
+          prompt: 'How do you read the troponin?',
+          options: [
+            { text: 'Incidental; ignore it', why: 'Cardiac involvement is common in TTP and marks higher risk.' },
+            { text: 'Cardiac microthrombi from TTP: monitor on telemetry and treat the TTP urgently', correct: true, why: 'Myocardial ischemia is a leading cause of early death in TTP. ECG, echocardiogram and close monitoring are reasonable.' },
+            { text: 'Start full-dose heparin for acute coronary syndrome', why: 'With platelets of 11 and no evidence of coronary occlusion, therapeutic anticoagulation adds bleeding risk without treating the cause.' },
+          ],
+        },
+      },
+      {
+        label: 'Day 6',
+        text: 'Platelets 168 ×10⁹/L, LDH near normal. Plasma exchange is stopped. ADAMTS13 activity is still <10%.',
+        question: {
+          prompt: 'What do you do with caplacizumab?',
+          options: [
+            { text: 'Stop it now that platelets are normal', why: 'Stopping while ADAMTS13 is still low risks an early exacerbation.' },
+            { text: 'Continue after plasma exchange stops, and stop it once ADAMTS13 activity recovers', correct: true, why: 'Caplacizumab protects against microthrombi while the autoantibody is still active; ADAMTS13 recovery tells you when protection is no longer needed.' },
+            { text: 'Switch to aspirin', why: 'Aspirin does not replace caplacizumab.' },
+          ],
+        },
+      },
+      {
+        label: 'Clinic, 9 months later',
+        text: 'She is well with normal platelets. Routine ADAMTS13 activity has fallen to 15%.',
+        question: {
+          prompt: 'What does ISTH suggest?',
+          options: [
+            { text: 'Nothing until platelets fall', why: 'Waiting for a clinical relapse exposes her to another episode.' },
+            { text: 'Pre-emptive rituximab', correct: true, why: 'Conditional ISTH recommendation for patients in clinical remission whose ADAMTS13 falls again.' },
+            { text: 'Restart plasma exchange', why: 'She has no clinical relapse.' },
+          ],
+        },
+      },
+    ],
+    takeaways: [
+      'DAT-negative hemolysis, schistocytes and platelets <30 in an adult: high PLASMIC, act the same day.',
+      'ADAMTS13 before plasma; plasma exchange and steroids now; caplacizumab and rituximab up front.',
+      'No platelet transfusion for line placement in TTP unless bleeding is life-threatening.',
+      'Remission means ADAMTS13 recovery, not just a normal count. Follow ADAMTS13 for life.',
+    ],
+    refs: ['plasmic2017', 'french2010', 'isthTtpDx2020', 'isthTtpTx2020', 'hercules2019'],
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'case-pregnancy-tma',
+    title: 'Low platelets at 29 weeks',
+    topic: 'TMA in pregnancy',
+    patient: 'Pregnancy',
+    lessonId: 'special',
+    summary: 'A 24-year-old in her first pregnancy with petechiae and fatigue.',
+    steps: [
+      {
+        label: 'Obstetric triage',
+        text: 'First pregnancy, 29 weeks. Petechiae and fatigue for a week. Blood pressure 124/78. No headache, no right upper quadrant pain. As a newborn she had jaundice that needed treatment.',
+        labs: [
+          { name: 'Hemoglobin', value: '8.1 g/dL', flag: 'L' },
+          { name: 'Platelets', value: '17 ×10⁹/L', flag: 'L' },
+          { name: 'LDH', value: '1,120 U/L', flag: 'H' },
+          { name: 'Haptoglobin', value: '<10 mg/dL', flag: 'L' },
+          { name: 'DAT', value: 'Negative' },
+          { name: 'AST / ALT', value: '28 / 22 U/L' },
+          { name: 'Urine protein:creatinine', value: '0.1 g/g' },
+          { name: 'Creatinine', value: '0.7 mg/dL' },
+          { name: 'Smear', value: 'Schistocytes present' },
+        ],
+        question: {
+          prompt: 'Which diagnosis must be addressed first?',
+          options: [
+            { text: 'HELLP syndrome: plan delivery', why: 'Normal blood pressure, liver enzymes and urine protein, with platelets of 17, point away from HELLP.' },
+            { text: 'Gestational thrombocytopenia', why: 'Gestational thrombocytopenia is mild (usually above 70 ×10⁹/L) and has no hemolysis.' },
+            { text: 'TTP (immune or congenital): send ADAMTS13 and start plasma now', correct: true, why: 'Pregnancy is a classic trigger for a first presentation of TTP, especially congenital TTP. Do not wait for the result.' },
+            { text: 'Calculate PLASMIC to decide', why: 'PLASMIC was not validated in pregnancy. Judge clinically.' },
+          ],
+        },
+        after: 'ADAMTS13 is drawn and plasma exchange starts the same day.',
+      },
+      {
+        label: 'Day 3',
+        text: 'Platelets 140 ×10⁹/L. ADAMTS13 activity <5%, inhibitor negative, anti-ADAMTS13 IgG negative.',
+        question: {
+          prompt: 'What does this pattern mean?',
+          options: [
+            { text: 'Immune TTP: add rituximab', why: 'There is no inhibitor or anti-ADAMTS13 antibody.' },
+            { text: 'Probable congenital TTP: send ADAMTS13 genetics and give regular ADAMTS13 replacement for the rest of the pregnancy', correct: true, why: 'Severe deficiency without an inhibitor, a first-pregnancy presentation and a history of neonatal jaundice all point to cTTP. Pregnancy needs prophylaxis throughout.' },
+            { text: 'Lab error: repeat after delivery', why: 'The clinical picture fits; acting now protects mother and fetus.' },
+          ],
+        },
+        after: 'She continues regular plasma infusions under joint hematology and maternal-fetal medicine care. Genetic testing later confirms two ADAMTS13 variants.',
+      },
+      {
+        label: 'After delivery',
+        text: 'She asks what happens next and in future pregnancies.',
+        question: {
+          prompt: 'What does the ISTH 2025 update recommend for long-term prophylaxis in congenital TTP?',
+          options: [
+            { text: 'No prophylaxis outside pregnancy', why: 'Regular prophylaxis is recommended over watch and wait.' },
+            { text: 'Recombinant ADAMTS13 prophylaxis, over plasma', correct: true, why: 'Strong recommendation; plasma prophylaxis if the recombinant product is not available. Every future pregnancy needs prophylaxis throughout.' },
+            { text: 'Rituximab every 6 months', why: 'Rituximab treats the autoantibody of immune TTP; congenital TTP has none.' },
+          ],
+        },
+      },
+    ],
+    takeaways: [
+      'A pregnancy TMA with normal blood pressure and liver enzymes is TTP until proven otherwise.',
+      'Low ADAMTS13 without an inhibitor in pregnancy suggests congenital TTP; confirm with genetics.',
+      'HELLP should improve within days of delivery. If it does not, think TTP or complement-mediated HUS.',
+      'PLASMIC is not validated in pregnancy.',
+    ],
+    refs: ['isthTtpDx2020', 'isthTtpTx2020', 'isthTtp2025', 'radamts13_2024'],
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'case-stec-hus',
+    title: 'Pale and not peeing after bloody diarrhea',
+    topic: 'STEC-HUS',
+    patient: 'Child',
+    lessonId: 'hus',
+    summary: 'A 4-year-old, six days after bloody diarrhea started.',
+    steps: [
+      {
+        label: 'Pediatric emergency',
+        text: 'Bloody diarrhea started 6 days ago and is easing. Today he is pale and has passed little urine. Weight is 1 kg below his clinic weight; capillary refill 3 seconds; no edema; blood pressure normal for age.',
+        labs: [
+          { name: 'Hemoglobin', value: '7.4 g/dL', flag: 'L' },
+          { name: 'Platelets', value: '41 ×10⁹/L', flag: 'L' },
+          { name: 'Creatinine', value: '1.4 mg/dL (124 µmol/L)', flag: 'H' },
+          { name: 'LDH', value: '2,050 U/L', flag: 'H' },
+          { name: 'DAT', value: 'Negative' },
+          { name: 'INR', value: '1.0' },
+          { name: 'Smear', value: 'Schistocytes present' },
+          { name: 'Stool Shiga toxin PCR', value: 'Positive (stx2)' },
+        ],
+        question: {
+          prompt: 'He is dry and not overloaded. What about fluids?',
+          options: [
+            { text: 'Restrict to insensible losses because of the kidney injury', why: 'Restriction in a dry child worsens hemoconcentration, which is linked to worse outcomes.' },
+            { text: 'Isotonic volume expansion with close weight and urine output monitoring', correct: true, why: 'Early volume expansion was associated with less dialysis (26% vs 58%, Ardissino 2016). Stop once euvolemic or if overload develops.' },
+            { text: 'Furosemide to start urine flow', why: 'Diuretics in a dry child worsen volume depletion.' },
+          ],
+        },
+      },
+      {
+        label: 'Admission orders',
+        text: 'A colleague suggests antibiotics "to clear the E. coli" and loperamide for cramps.',
+        question: {
+          prompt: 'What do you say?',
+          options: [
+            { text: 'Agree with both', why: 'Both are linked to worse outcomes in STEC infection.' },
+            { text: 'Avoid both; use paracetamol (acetaminophen) for pain, no NSAIDs', correct: true, why: 'Antibiotics during STEC infection are associated with HUS (OR 2.24 in low-bias studies). Antimotility drugs and NSAIDs are also avoided.' },
+            { text: 'Antibiotics yes, loperamide no', why: 'Antibiotics are avoided during suspected STEC infection.' },
+          ],
+        },
+      },
+      {
+        label: 'Day 2',
+        text: 'Anuric despite euvolemia; potassium 6.4 mmol/L. Nephrology will place a dialysis catheter. Platelets 22 ×10⁹/L, hemoglobin 6.1 g/dL. No bleeding.',
+        question: {
+          prompt: 'What do you transfuse?',
+          options: [
+            { text: 'Nothing; transfusion harms in HUS', why: 'Red cells are given for symptomatic or very low hemoglobin, and platelets can be given for a necessary procedure.' },
+            { text: 'Red cells now; platelets just before the catheter insertion', correct: true, why: 'Platelets are otherwise avoided in HUS, but a procedure with a count of 22 is a reason to give them.' },
+            { text: 'Platelets to keep >50 ×10⁹/L for the whole admission', why: 'Routine platelet transfusion is avoided in HUS.' },
+          ],
+        },
+        after: 'He needs dialysis for 9 days, then recovers kidney function.',
+      },
+      {
+        label: 'Day 3',
+        text: 'The family has read about eculizumab and asks whether he should get it. He has no neurologic signs.',
+        question: {
+          prompt: 'What does the evidence show?',
+          options: [
+            { text: 'Eculizumab shortens dialysis and should be given to every child', why: 'The 2023 randomized trial in 100 children did not shorten dialysis.' },
+            { text: 'Not routine: the trial showed no acute benefit, only fewer kidney sequelae at 1 year (a secondary finding)', correct: true, why: 'Garnier 2023. Some centres use it for severe neurologic involvement.' },
+            { text: 'Plasma exchange instead', why: 'Plasma exchange has no proven benefit in pediatric STEC-HUS.' },
+          ],
+        },
+      },
+      {
+        label: 'Discharge',
+        text: 'Creatinine 0.5 mg/dL, platelets normal, blood pressure normal.',
+        question: {
+          prompt: 'What follow-up is needed?',
+          options: [
+            { text: 'None; he has recovered', why: 'About a quarter of survivors have long-term kidney sequelae.' },
+            { text: 'Yearly blood pressure, urine protein and creatinine for at least 5 years', correct: true, why: 'Longer if any is abnormal. Children who needed dialysis are at higher risk.' },
+            { text: 'Kidney biopsy at 3 months', why: 'Not needed after full recovery.' },
+          ],
+        },
+      },
+    ],
+    takeaways: [
+      'Give isotonic fluid to a dry child with STEC-HUS; restrict only if overloaded.',
+      'No antibiotics, antimotility drugs or NSAIDs during suspected STEC infection.',
+      'Platelets only for bleeding or a procedure.',
+      'Eculizumab and plasma exchange are not routine in pediatric STEC-HUS.',
+      'Follow kidney function and blood pressure for years.',
+    ],
+    refs: ['ardissino2016', 'wong2000', 'freedman2016', 'garnier2023'],
+  },
+
+  /* ------------------------------------------------------------------ */
+  {
+    id: 'case-ahus-postpartum',
+    title: 'Kidneys failing after delivery',
+    topic: 'Complement-mediated HUS',
+    patient: 'Pregnancy',
+    lessonId: 'hus',
+    summary: 'A 31-year-old, three days after a cesarean delivery for preeclampsia.',
+    steps: [
+      {
+        label: 'Postpartum day 3',
+        text: 'Delivered by cesarean for preeclampsia. Her platelets and creatinine have worsened every day since delivery. Blood pressure 158/96. No diarrhea.',
+        labs: [
+          { name: 'Platelets', value: '58 ×10⁹/L (82 at delivery)', flag: 'L' },
+          { name: 'Hemoglobin', value: '7.9 g/dL', flag: 'L' },
+          { name: 'LDH', value: '980 U/L', flag: 'H' },
+          { name: 'Haptoglobin', value: '<10 mg/dL', flag: 'L' },
+          { name: 'Creatinine', value: '4.1 mg/dL (362 µmol/L)', flag: 'H' },
+          { name: 'AST / ALT', value: '42 / 38 U/L' },
+          { name: 'Smear', value: 'Schistocytes present' },
+          { name: 'ADAMTS13 activity', value: '46%' },
+          { name: 'C3', value: 'Normal' },
+        ],
+        question: {
+          prompt: 'What is the leading diagnosis?',
+          options: [
+            { text: 'HELLP: it will settle with time', why: 'HELLP usually improves within a few days of delivery. Worsening kidney injury after delivery should change your thinking.' },
+            { text: 'TTP', why: 'ADAMTS13 activity of 46% makes TTP very unlikely.' },
+            { text: 'Complement-mediated (atypical) HUS triggered by pregnancy', correct: true, why: 'A worsening TMA with severe kidney injury after delivery, ADAMTS13 >10% and no diarrhea. A normal C3 does not exclude it.' },
+          ],
+        },
+      },
+      {
+        label: 'Treatment',
+        text: 'Hematology and nephrology agree on a complement inhibitor. Complement genetics and anti-factor H antibodies are sent; results will take weeks.',
+        question: {
+          prompt: 'How do you start?',
+          options: [
+            { text: 'Wait for genetics to confirm the diagnosis', why: 'Delay costs kidney function, and no variant is found in a large minority of patients anyway.' },
+            { text: 'Eculizumab or ravulizumab now, with meningococcal vaccination and antibiotic prophylaxis', correct: true, why: 'Complement blockade raises meningococcal risk many-fold. Vaccinate (ACWY and B) and give antibiotics until protected; do not delay the drug for the vaccine.' },
+            { text: 'Plasma exchange for 6 weeks first', why: 'Plasma exchange is a bridge where a complement inhibitor is not immediately available, not a substitute.' },
+          ],
+        },
+        after: 'Her platelets normalise within a week; she comes off dialysis at week 3.',
+      },
+      {
+        label: 'Month 9',
+        text: 'Genetic testing shows a pathogenic CFH variant. She asks whether she can stop treatment.',
+        question: {
+          prompt: 'What is the most accurate answer?',
+          options: [
+            { text: 'Stop now; the trigger has passed', why: 'Pathogenic CFH variants carry a high relapse risk after stopping.' },
+            { text: 'Stopping can be considered case by case, but her CFH variant means a high relapse risk; if stopped, monitor closely and restart early', correct: true, why: 'KDIGO 2017 supports individual decisions guided by genetics and kidney recovery.' },
+            { text: 'Treatment is always lifelong', why: 'Some patients, especially without a pathogenic variant, can stop with close monitoring.' },
+          ],
+        },
+      },
+    ],
+    takeaways: [
+      'A postpartum TMA that worsens after delivery is not HELLP until proven otherwise.',
+      'ADAMTS13 >10% and no diarrhea with severe kidney injury: complement-mediated HUS.',
+      'A normal C3 does not exclude it.',
+      'Start a complement inhibitor without waiting for genetics; protect against meningococcus.',
+    ],
+    refs: ['kdigoAhus2017', 'isthTtpDx2020'],
+  },
+
+  /* ------------------------------------------------------------------ */
   {
     id: 'case-sepsis-dic',
-    title: 'Sepsis-Associated DIC',
-    difficulty: 'advanced',
-    syndrome: 'DIC',
-    learnerLevel: ['resident', 'fellow', 'attending'],
-    scenario: `A 48-year-old man with diabetes presents to the ED with fever, confusion, and hypotension.
-    He was in his usual state of health until 2 days ago when he developed cough and fever.`,
-    timeline: [
+    title: 'Septic shock and a falling count',
+    topic: 'Sepsis-induced coagulopathy and DIC',
+    patient: 'Adult',
+    lessonId: 'dic',
+    summary: 'A 58-year-old with pneumonia and hypotension.',
+    steps: [
       {
-        time: 'Day 1, 08:00 - ED Presentation',
-        type: 'presentation',
-        description: `Vital signs: BP 85/50, HR 125, RR 28, T 39.2°C, SpO2 88% on RA
-        Physical exam: Confused, warm extremities, bilateral crackles on lung exam
-        PMH: Type 2 diabetes, hypertension
-        Medications: Metformin, lisinopril`,
-        labs: [
-          { name: 'WBC', value: 22.5, unit: '×10⁹/L', normalRange: { min: 4.5, max: 11 }, isAbnormal: true },
-          { name: 'Platelets', value: 145, unit: '×10⁹/L', normalRange: { min: 150, max: 450 }, isAbnormal: true },
-          { name: 'Hemoglobin', value: 13.2, unit: 'g/dL', normalRange: { min: 13, max: 17 }, isAbnormal: false },
-          { name: 'Creatinine', value: 1.8, unit: 'mg/dL', normalRange: { min: 0.7, max: 1.3 }, isAbnormal: true },
-          { name: 'Lactate', value: 4.2, unit: 'mmol/L', normalRange: { min: 0.5, max: 2.2 }, isAbnormal: true },
-        ],
-        decision: {
-          prompt: 'Initial management approach?',
+        label: 'Emergency department',
+        text: 'Fever, cough and confusion. Blood pressure 82/48 after 1 L of fluid, heart rate 124, respiratory rate 28, SpO₂ 89% on air. Lactate 4.6 mmol/L.',
+        question: {
+          prompt: 'Which statement about screening and first-hour care is correct?',
           options: [
-            {
-              id: 'opt1',
-              text: 'Aggressive fluid resuscitation, broad-spectrum antibiotics, vasopressors',
-              isCorrect: true,
-              feedback: 'Correct! This patient has septic shock requiring urgent source control and hemodynamic support. The qSOFA score is 3 (hypotension, altered mentation, tachypnea).',
-              consequences: 'Patient stabilizes initially with fluids and norepinephrine. Blood cultures drawn, antibiotics administered.',
-              nextEventId: 'day1-evening',
-            },
-            {
-              id: 'opt2',
-              text: 'CT chest/abdomen first, then start antibiotics',
-              isCorrect: false,
-              feedback: 'Time to antibiotics is critical in septic shock. Initial resuscitation and antibiotics should not be delayed for imaging.',
-              consequences: 'Delayed antibiotics. Patient continues to deteriorate.',
-            },
-            {
-              id: 'opt3',
-              text: 'Start antibiotics, wait to see response before escalating care',
-              isCorrect: false,
-              feedback: 'This patient is in septic shock and requires immediate aggressive resuscitation including vasopressors.',
-              consequences: 'Inadequate hemodynamic support leads to worsening organ dysfunction.',
-            },
+            { text: 'A qSOFA of 3 rules sepsis in, and a qSOFA below 2 rules it out', why: 'Surviving Sepsis 2021 recommends against qSOFA alone as a screening tool; it misses many patients.' },
+            { text: 'Antibiotics within 1 hour of recognising probable septic shock, balanced crystalloid, and norepinephrine for a mean arterial pressure of 65', correct: true, why: 'Core Surviving Sepsis 2021 recommendations for septic shock.' },
+            { text: 'Wait for the CT scan before antibiotics to find the source', why: 'Antibiotics should not be delayed for imaging in septic shock.' },
+          ],
+        },
+        after: 'She is admitted to the ICU on norepinephrine. Blood cultures grow Streptococcus pneumoniae.',
+      },
+      {
+        label: 'ICU day 2',
+        text: 'Still on norepinephrine; FiO₂ 0.5. Platelets have fallen from 210. Not bleeding. On prophylactic heparin since admission, with no heparin before this admission.',
+        labs: [
+          { name: 'Platelets', value: '92 ×10⁹/L', flag: 'L' },
+          { name: 'INR', value: '1.5', flag: 'H' },
+          { name: 'PT', value: '15.9 s (upper limit 13.5 s)', flag: 'H' },
+          { name: 'Fibrinogen', value: '210 mg/dL (2.1 g/L)' },
+          { name: 'D-dimer', value: '9× upper limit', flag: 'H' },
+          { name: 'SOFA, 4 items', value: '≥2' },
+        ],
+        question: {
+          prompt: 'Score her with ISTH 2025 overt DIC and SIC.',
+          options: [
+            { text: 'Overt DIC 7 and SIC 6', why: 'PT prolongation is 2.4 s (0 points), and fibrinogen is above 1 g/L (0 points).' },
+            { text: 'Overt DIC 4 (not overt) and SIC 6 (positive): early-phase coagulopathy', correct: true, why: 'Overt: platelets 50–<100 = 1, D-dimer >7× = 3, PT <3 s = 0, fibrinogen ≥1 g/L = 0. SIC: platelets <100 = 2, INR >1.4 = 2, SOFA ≥2 = 2.' },
+            { text: 'Neither applies because fibrinogen is normal', why: 'Fibrinogen is an acute-phase reactant and is often normal in sepsis-related DIC.' },
           ],
         },
       },
       {
-        time: 'Day 1, 20:00 - ICU Transfer',
-        type: 'labs',
-        description: `Patient admitted to ICU on norepinephrine. CXR shows bilateral infiltrates.
-        Blood cultures pending. New labs drawn:`,
-        labs: [
-          { name: 'Platelets', value: 95, unit: '×10⁹/L', normalRange: { min: 150, max: 450 }, isAbnormal: true },
-          { name: 'PT', value: 16.2, unit: 'sec', normalRange: { min: 11, max: 13.5 }, isAbnormal: true },
-          { name: 'INR', value: 1.5, unit: '', normalRange: { min: 0.8, max: 1.2 }, isAbnormal: true },
-          { name: 'aPTT', value: 42, unit: 'sec', normalRange: { min: 25, max: 35 }, isAbnormal: true },
-          { name: 'Fibrinogen', value: 180, unit: 'mg/dL', normalRange: { min: 200, max: 400 }, isAbnormal: true },
-          { name: 'D-dimer', value: 6800, unit: 'ng/mL', normalRange: { min: 0, max: 500 }, isAbnormal: true },
-        ],
-        decision: {
-          prompt: 'What is happening with the coagulation system?',
+        label: 'Same day',
+        text: 'The night team asks whether to give plasma for the INR, and whether this could be HIT.',
+        question: {
+          prompt: 'What do you advise?',
           options: [
-            {
-              id: 'opt1',
-              text: 'Developing DIC - check ISTH score',
-              isCorrect: true,
-              feedback: 'Correct! Falling platelets, prolonged PT/aPTT, low fibrinogen, and markedly elevated D-dimer suggest consumptive coagulopathy.',
-              consequences: 'ISTH DIC score calculated: Platelets <100 (1pt) + D-dimer strong increase (3pts) + PT >6sec prolonged (2pts) + Fibrinogen <200 (1pt) = 7 points = Overt DIC',
-              nextEventId: 'day2-morning',
-            },
-            {
-              id: 'opt2',
-              text: 'Heparin effect from DVT prophylaxis',
-              isCorrect: false,
-              feedback: 'Prophylactic heparin does not cause this degree of abnormality. The falling platelets and low fibrinogen indicate consumption.',
-              consequences: 'Missed DIC diagnosis delays appropriate monitoring and management.',
-            },
-            {
-              id: 'opt3',
-              text: 'Dilutional coagulopathy from resuscitation',
-              isCorrect: false,
-              feedback: 'Dilution would not explain falling platelets, low fibrinogen, and markedly elevated D-dimer. This is consumption.',
-              consequences: 'Inappropriate diagnosis leads to inadequate monitoring.',
-            },
+            { text: 'Plasma to bring the INR below 1.3, and stop heparin', why: 'Correcting numbers in a non-bleeding patient adds volume and transfusion risk without benefit.' },
+            { text: 'No plasma or platelets; continue prophylactic heparin; treat the infection; repeat counts in 12–24 hours', correct: true, why: 'Transfuse for bleeding or a procedure. Non-bleeding patients with DIC need standard VTE prophylaxis.' },
+            { text: 'Send a HIT test', why: '4Ts: fall 56% with nadir ≥20 (2), day 2 with no prior exposure (0), no thrombosis (0), sepsis explains it (0). Total 2, low: do not test.' },
           ],
         },
       },
       {
-        time: 'Day 2, 08:00 - DIC Management',
-        type: 'intervention',
-        description: `Overt DIC confirmed. Patient remains on vasopressors. No active bleeding currently.
-        Blood cultures from admission growing Gram-positive cocci in clusters.`,
-        decision: {
-          prompt: 'Management approach for DIC in this patient?',
+        label: 'ICU day 3',
+        text: 'She needs a central line in the internal jugular vein. Platelets 38 ×10⁹/L, fibrinogen 1.1 g/L, INR 1.7. Oozing from the arterial line site.',
+        question: {
+          prompt: 'What do you give?',
           options: [
-            {
-              id: 'opt1',
-              text: 'Continue treating sepsis, transfuse only if bleeding or procedures planned',
-              isCorrect: true,
-              feedback: 'Correct! Treating the underlying condition is paramount. Prophylactic transfusion is not recommended without bleeding or planned invasive procedures.',
-              consequences: 'Appropriate management. Blood cultures finalize as MRSA. Patient continues on vancomycin.',
-              nextEventId: 'day3',
-            },
-            {
-              id: 'opt2',
-              text: 'Prophylactic FFP, platelets, and cryoprecipitate to normalize labs',
-              isCorrect: false,
-              feedback: 'Prophylactic blood product transfusion in non-bleeding DIC patients is not recommended and may worsen outcomes.',
-              consequences: 'Unnecessary transfusion risks including volume overload and transfusion reactions.',
-            },
-            {
-              id: 'opt3',
-              text: 'Start therapeutic heparin to prevent microthrombi',
-              isCorrect: false,
-              feedback: 'Anticoagulation in DIC is controversial and only considered in specific thrombotic-predominant presentations (e.g., purpura fulminans). Not indicated here.',
-              consequences: 'Increased bleeding risk without clear benefit.',
-            },
+            { text: 'Nothing: transfusion feeds DIC', why: 'That concern is not supported, and she is bleeding and needs a procedure.' },
+            { text: 'Platelets to keep >50, and fibrinogen concentrate or cryoprecipitate for fibrinogen <1.5 g/L; plasma if bleeding continues with a prolonged PT', correct: true, why: 'ISTH harmonized guidance for bleeding DIC. Hold heparin prophylaxis while she is bleeding.' },
+            { text: 'Tranexamic acid', why: 'Sepsis DIC is the thrombotic, fibrinolysis-suppressed type. Antifibrinolytics are avoided.' },
           ],
         },
-      },
-      {
-        time: 'Day 3, 08:00 - Clinical Improvement',
-        type: 'outcome',
-        description: `Patient showing signs of improvement. Off vasopressors, mental status clearing.
-        Repeat labs show improvement:`,
-        labs: [
-          { name: 'Platelets', value: 125, unit: '×10⁹/L', normalRange: { min: 150, max: 450 }, isAbnormal: true },
-          { name: 'PT', value: 14.1, unit: 'sec', normalRange: { min: 11, max: 13.5 }, isAbnormal: true },
-          { name: 'INR', value: 1.3, unit: '', normalRange: { min: 0.8, max: 1.2 }, isAbnormal: true },
-          { name: 'Fibrinogen', value: 250, unit: 'mg/dL', normalRange: { min: 200, max: 400 }, isAbnormal: false },
-          { name: 'D-dimer', value: 2200, unit: 'ng/mL', normalRange: { min: 0, max: 500 }, isAbnormal: true },
-        ],
+        after: 'With antibiotics, platelets recover to 160 by day 8.',
       },
     ],
-    learningObjectives: [
-      'Recognize the clinical presentation of sepsis-associated DIC',
-      'Calculate and interpret ISTH DIC score',
-      'Understand that treating the underlying condition is paramount',
-      'Apply appropriate transfusion thresholds in DIC',
-      'Monitor coagulation parameters serially in at-risk patients',
+    takeaways: [
+      'Use SIC to catch sepsis coagulopathy before it becomes overt DIC.',
+      'A normal fibrinogen does not rule out DIC in sepsis.',
+      'Transfuse for bleeding or procedures, not for numbers.',
+      'Score PT prolongation in seconds and fibrinogen in g/L. A unit error changes the score.',
+      'Thrombocytopenia on day 2 of a first heparin course is not HIT.',
     ],
-    debrief: {
-      keyTakeaways: [
-        'DIC is always secondary to an underlying condition - treatment of the primary disorder is essential',
-        'ISTH DIC score helps identify overt DIC: score ≥5 in a patient with an underlying disorder',
-        'Prophylactic blood product transfusion is NOT recommended in non-bleeding DIC patients',
-        'Serial monitoring of platelets, PT/INR, aPTT, fibrinogen, and D-dimer guides management',
-        'Septic shock requires early recognition and aggressive management (fluids, antibiotics, source control)',
-      ],
-      pitfalls: [
-        'Waiting for "classic" findings - DIC is dynamic and may present with subtle abnormalities initially',
-        'Over-transfusing non-bleeding patients - may worsen outcomes',
-        'Ignoring the underlying condition - DIC will not resolve without treating the primary disorder',
-        'Missing the transition from compensated to decompensated DIC',
-      ],
-      references: [
-        {
-          id: 'isth-dic',
-          citation: 'Taylor FB Jr, et al. Towards definition, clinical and laboratory criteria, and a scoring system for disseminated intravascular coagulation. Thromb Haemost. 2001;86(5):1327-1330.',
-          year: 2001,
-        },
-        {
-          id: 'levi-dic',
-          citation: 'Levi M, et al. Guidelines for the diagnosis and management of disseminated intravascular coagulation. Br J Haematol. 2009;145(1):24-33.',
-          year: 2009,
-        },
-      ],
-    },
+    refs: ['ssc2021', 'isthDic2025', 'sic2019', 'wada2013', 'ashHit2018'],
   },
+
+  /* ------------------------------------------------------------------ */
   {
-    id: 'case-ttp-pregnancy',
-    title: 'Pregnancy-Associated TTP',
-    difficulty: 'intermediate',
-    syndrome: 'TTP',
-    learnerLevel: ['resident', 'fellow', 'attending'],
-    scenario: `A 32-year-old woman at 28 weeks gestation presents with headache, confusion, and petechiae.
-    She has had a normal pregnancy until now.`,
-    timeline: [
+    id: 'case-child-itp',
+    title: 'A well child covered in petechiae',
+    topic: 'Newly diagnosed ITP in a child',
+    patient: 'Child',
+    lessonId: 'itp',
+    summary: 'A 3-year-old with sudden bruising two weeks after a cold.',
+    steps: [
       {
-        time: 'Day 1, 10:00 - ED Presentation',
-        type: 'presentation',
-        description: `G2P1 at 28 weeks by dates, complaining of severe headache for 2 days
-        This morning developed confusion per husband
-        Vital signs: BP 145/92, HR 110, T 37.8°C
-        Exam: Confused, oriented to person only, scattered petechiae on arms`,
+        label: 'Pediatric clinic',
+        text: 'Bruises and petechiae appeared over 2 days. He is playful. No nosebleeds, no gum or urine bleeding, no bone pain, no weight loss. No lymph nodes or spleen felt.',
         labs: [
-          { name: 'Platelets', value: 18, unit: '×10⁹/L', normalRange: { min: 150, max: 450 }, isAbnormal: true },
-          { name: 'Hemoglobin', value: 7.2, unit: 'g/dL', normalRange: { min: 11, max: 16 }, isAbnormal: true },
-          { name: 'LDH', value: 1850, unit: 'U/L', normalRange: { min: 140, max: 280 }, isAbnormal: true },
-          { name: 'Haptoglobin', value: 5, unit: 'mg/dL', normalRange: { min: 30, max: 200 }, isAbnormal: true },
-          { name: 'Creatinine', value: 1.3, unit: 'mg/dL', normalRange: { min: 0.6, max: 1.1 }, isAbnormal: true },
+          { name: 'Platelets', value: '7 ×10⁹/L', flag: 'L' },
+          { name: 'Hemoglobin', value: '12.1 g/dL' },
+          { name: 'White cells', value: '8.2 ×10⁹/L, normal differential' },
+          { name: 'Smear', value: 'Large platelets, no blasts, no schistocytes' },
         ],
-        decision: {
-          prompt: 'What is the most likely diagnosis?',
+        question: {
+          prompt: 'Which feature would make you look for another diagnosis before calling this ITP?',
           options: [
-            {
-              id: 'opt1',
-              text: 'Thrombotic Thrombocytopenic Purpura (TTP)',
-              isCorrect: true,
-              feedback: 'Correct! Severe thrombocytopenia, hemolytic anemia, neurologic symptoms in pregnancy. HELLP syndrome also in differential but this presentation favors TTP.',
-              consequences: 'Team mobilized for urgent evaluation and plasma exchange consideration.',
-              nextEventId: 'day1-labs',
-            },
-            {
-              id: 'opt2',
-              text: 'HELLP syndrome',
-              isCorrect: false,
-              feedback: 'HELLP is possible, but the severe neurologic symptoms and profound thrombocytopenia are more concerning for TTP.',
-              consequences: 'Delayed recognition of TTP could be fatal. These conditions can overlap but require different urgency.',
-            },
-            {
-              id: 'opt3',
-              text: 'Immune Thrombocytopenia (ITP)',
-              isCorrect: false,
-              feedback: 'ITP does not cause hemolytic anemia or neurologic symptoms. The hemolysis and confusion indicate a microangiopathic process.',
-              consequences: 'Missing TTP diagnosis leads to delayed definitive treatment.',
-            },
+            { text: 'Large platelets on the smear', why: 'Large platelets fit ITP (young platelets).' },
+            { text: 'A recent viral illness', why: 'This is the classic history.' },
+            { text: 'Bone pain, other abnormal cell lines, or a big spleen', correct: true, why: 'These suggest leukemia or another marrow process and justify a bone marrow examination.' },
           ],
         },
       },
       {
-        time: 'Day 1, 12:00 - Additional Labs',
-        type: 'labs',
-        description: `Peripheral smear: Numerous schistocytes, polychromasia
-        Additional labs rushed:`,
-        labs: [
-          { name: 'PT', value: 12.1, unit: 'sec', normalRange: { min: 11, max: 13.5 }, isAbnormal: false },
-          { name: 'INR', value: 1.0, unit: '', normalRange: { min: 0.8, max: 1.2 }, isAbnormal: false },
-          { name: 'aPTT', value: 28, unit: 'sec', normalRange: { min: 25, max: 35 }, isAbnormal: false },
-          { name: 'AST', value: 125, unit: 'U/L', normalRange: { min: 10, max: 40 }, isAbnormal: true },
-          { name: 'ALT', value: 95, unit: 'U/L', normalRange: { min: 10, max: 55 }, isAbnormal: true },
-        ],
-        decision: {
-          prompt: 'Calculate PLASMIC score and determine next step:',
+        label: 'Plan',
+        text: 'The parents are frightened by the number 7.',
+        question: {
+          prompt: 'What does ASH 2019 suggest?',
           options: [
-            {
-              id: 'opt1',
-              text: 'PLASMIC 7/7 - START PLASMA EXCHANGE IMMEDIATELY, send ADAMTS13',
-              isCorrect: true,
-              feedback: 'Correct! PLASMIC score: Plts <30 (1), Hemolysis (1), No cancer (1), No transplant (1), MCV likely <90 (1), INR <1.5 (1), Cr <2.0 (1) = 7. DO NOT DELAY PLEX!',
-              consequences: 'ADAMTS13 sent stat, plasma exchange initiated within 4 hours. Hematology consulted.',
-              nextEventId: 'day2',
-            },
-            {
-              id: 'opt2',
-              text: 'Wait for ADAMTS13 results before starting plasma exchange',
-              isCorrect: false,
-              feedback: 'CRITICAL ERROR: In high PLASMIC score TTP, plasma exchange should NOT be delayed for ADAMTS13 results. Mortality approaches 90% without treatment.',
-              consequences: 'Patient deteriorates rapidly with worsening neurologic status. Delayed PLEX increases mortality risk.',
-            },
-            {
-              id: 'opt3',
-              text: 'Transfuse platelets for severe thrombocytopenia',
-              isCorrect: false,
-              feedback: 'CONTRAINDICATED in TTP! Platelet transfusion may worsen microvascular thrombosis. Only give for life-threatening bleeding.',
-              consequences: 'Platelet transfusion worsens condition, patient develops seizures.',
-            },
+            { text: 'Admit for IVIG because the count is below 10', why: 'Treatment depends on bleeding, not the count.' },
+            { text: 'Observation as an outpatient, with clear advice on when to return', correct: true, why: 'Conditional recommendation for children with no or skin-only bleeding. Serious bleeding is rare, and treatment does not change long-term outcome.' },
+            { text: 'Prednisone for 4 weeks', why: 'If steroids are needed, ASH suggests 7 days or less.' },
+          ],
+        },
+        after: 'They go home with written advice: return for a nosebleed over 15 minutes, blood in urine or stool, vomiting, headache or drowsiness; avoid ibuprofen and contact sports.',
+      },
+      {
+        label: 'Day 5',
+        text: 'A 25-minute nosebleed that stopped with pressure. Platelets 5 ×10⁹/L. Hemoglobin stable.',
+        question: {
+          prompt: 'What is the reasonable step now?',
+          options: [
+            { text: 'Platelet transfusion', why: 'Transfused platelets are destroyed quickly; transfusion is kept for life-threatening bleeding.' },
+            { text: 'A short course of corticosteroids, or IVIG if a fast rise is needed', correct: true, why: 'For non-life-threatening mucosal bleeding, ASH suggests corticosteroids for 7 days or less over IVIG; IVIG when a rapid rise matters.' },
+            { text: 'Splenectomy', why: 'Never in newly diagnosed childhood ITP.' },
           ],
         },
       },
       {
-        time: 'Day 2, 08:00 - Post-PLEX #1',
-        type: 'intervention',
-        description: `Patient underwent plasma exchange overnight. Also started on high-dose steroids.
-        Neurologic status slightly improved. Repeat labs:`,
-        labs: [
-          { name: 'Platelets', value: 28, unit: '×10⁹/L', normalRange: { min: 150, max: 450 }, isAbnormal: true },
-          { name: 'Hemoglobin', value: 8.1, unit: 'g/dL', normalRange: { min: 11, max: 16 }, isAbnormal: true },
-          { name: 'LDH', value: 1420, unit: 'U/L', normalRange: { min: 140, max: 280 }, isAbnormal: true },
-        ],
-        decision: {
-          prompt: 'Management plan?',
+        label: '5 months later',
+        text: 'Platelets 28 ×10⁹/L, occasional bruising, no mucosal bleeding. He is in daycare and doing well.',
+        question: {
+          prompt: 'How do you describe and manage this?',
           options: [
-            {
-              id: 'opt1',
-              text: 'Continue daily plasma exchange, add caplacizumab if available',
-              isCorrect: true,
-              feedback: 'Correct! Daily PLEX continues until platelets normalize and LDH improves. Caplacizumab (anti-vWF) speeds recovery.',
-              consequences: 'Appropriate management continues. ADAMTS13 activity returns at <5% confirming TTP.',
-              nextEventId: 'day5',
-            },
-            {
-              id: 'opt2',
-              text: 'One plasma exchange is sufficient, monitor closely',
-              isCorrect: false,
-              feedback: 'TTP requires daily plasma exchange until clinical and laboratory remission. Stopping early leads to relapse.',
-              consequences: 'Platelets drop again, patient deteriorates.',
-            },
-            {
-              id: 'opt3',
-              text: 'Deliver baby emergently to help resolve TTP',
-              isCorrect: false,
-              feedback: 'TTP in pregnancy responds to plasma exchange. Emergent delivery not indicated unless fetal or maternal distress from other causes.',
-              consequences: 'Unnecessary iatrogenic prematurity. TTP must be treated regardless.',
-            },
+            { text: 'Refractory ITP: start a second-line drug', why: '3–12 months is persistent ITP, not refractory.' },
+            { text: 'Persistent ITP: keep observing while bleeding is minor; if treatment becomes necessary, ASH 2019 suggests a TPO receptor agonist over rituximab or splenectomy', correct: true, why: 'Many children still remit in the first year.' },
+            { text: 'Chronic ITP: refer for splenectomy', why: 'Chronic means more than 12 months, and splenectomy is deferred where possible.' },
           ],
         },
-      },
-      {
-        time: 'Day 5, 08:00 - Clinical Response',
-        type: 'outcome',
-        description: `After 4 daily plasma exchanges, patient showing marked improvement.
-        Neurologically back to baseline. Labs improving:`,
-        labs: [
-          { name: 'Platelets', value: 105, unit: '×10⁹/L', normalRange: { min: 150, max: 450 }, isAbnormal: true },
-          { name: 'Hemoglobin', value: 9.5, unit: 'g/dL', normalRange: { min: 11, max: 16 }, isAbnormal: true },
-          { name: 'LDH', value: 380, unit: 'U/L', normalRange: { min: 140, max: 280 }, isAbnormal: true },
-        ],
       },
     ],
-    learningObjectives: [
-      'Recognize TTP in pregnancy and distinguish from HELLP syndrome',
-      'Calculate and apply PLASMIC score for urgent decision-making',
-      'Understand that plasma exchange should NOT be delayed for ADAMTS13 results',
-      'Know that platelet transfusion is contraindicated in TTP',
-      'Manage pregnancy-associated TTP with multidisciplinary approach',
+    takeaways: [
+      'Treat bleeding, not numbers. Observe a well child with skin-only bleeding.',
+      'Red flags that point away from ITP: bone pain, other cytopenias, organomegaly.',
+      'If treatment is needed: steroids for 7 days or less, IVIG for a rapid rise.',
+      'Newly diagnosed <3 months, persistent 3–12 months, chronic >12 months.',
     ],
-    debrief: {
-      keyTakeaways: [
-        'TTP is a hematologic emergency - plasma exchange should begin immediately for high PLASMIC scores',
-        'DO NOT delay PLEX while waiting for ADAMTS13 results - send ADAMTS13 before starting PLEX when possible',
-        'AVOID platelet transfusion in TTP unless life-threatening bleeding',
-        'Daily plasma exchange continues until clinical and lab remission (platelet recovery, LDH normalization)',
-        'Pregnancy-associated TTP requires continued OB monitoring but does not require emergent delivery',
-        'Caplacizumab and rituximab are adjunctive therapies that improve outcomes',
-      ],
-      pitfalls: [
-        'Delaying plasma exchange to wait for ADAMTS13 - this can be fatal',
-        'Transfusing platelets - may worsen thrombosis',
-        'Confusing TTP with HELLP syndrome - key differentiators are coagulation studies (normal in TTP) and severity of hemolysis',
-        'Stopping plasma exchange too early based on single lab improvement',
-      ],
-      references: [
-        {
-          id: 'plasmic-score',
-          citation: 'Bendapudi PK, et al. Derivation and external validation of the PLASMIC score for rapid assessment of adults with thrombotic microangiopathies: a cohort study. Lancet Haematol. 2017;4(4):e157-e164.',
-          year: 2017,
-        },
-        {
-          id: 'ttp-guidelines',
-          citation: 'Zheng XL, et al. ISTH guidelines for treatment of thrombotic thrombocytopenic purpura. J Thromb Haemost. 2020;18(10):2496-2502.',
-          year: 2020,
-        },
-      ],
-    },
+    refs: ['ashItp2019', 'icrItp2019'],
   },
+
+  /* ------------------------------------------------------------------ */
   {
-    id: 'case-pediatric-stec-hus',
-    title: 'Pediatric STEC-HUS',
-    difficulty: 'beginner',
-    syndrome: 'HUS',
-    learnerLevel: ['medical-student', 'resident'],
-    scenario: `A 5-year-old previously healthy girl presents with decreased urine output and lethargy.
-    Her mother reports she had bloody diarrhea 5 days ago that has since resolved.`,
-    timeline: [
+    id: 'case-adult-itp',
+    title: 'Gum bleeding in a teacher',
+    topic: 'ITP in an adult',
+    patient: 'Adult',
+    lessonId: 'itp',
+    summary: 'A 41-year-old with petechiae and gum bleeding for 3 days.',
+    steps: [
       {
-        time: 'Day 1, 14:00 - ED Presentation',
-        type: 'presentation',
-        description: `Parents report 3-4 days of watery then bloody diarrhea last week
-        Now with decreased energy, pale appearance, minimal urine output x 24 hours
-        Vital signs: BP 110/70, HR 125, T 37.2°C
-        Exam: Pale, mild periorbital edema, otherwise well-appearing`,
+        label: 'Clinic',
+        text: 'Gum bleeding when brushing, and petechiae. No other symptoms, no new drugs, no alcohol excess. Examination otherwise normal.',
         labs: [
-          { name: 'WBC', value: 18.2, unit: '×10⁹/L', normalRange: { min: 4.5, max: 13.5 }, isAbnormal: true },
-          { name: 'Platelets', value: 68, unit: '×10⁹/L', normalRange: { min: 150, max: 450 }, isAbnormal: true },
-          { name: 'Hemoglobin', value: 7.8, unit: 'g/dL', normalRange: { min: 11, max: 15 }, isAbnormal: true },
-          { name: 'Creatinine', value: 3.2, unit: 'mg/dL', normalRange: { min: 0.3, max: 0.7 }, isAbnormal: true },
-          { name: 'BUN', value: 42, unit: 'mg/dL', normalRange: { min: 7, max: 18 }, isAbnormal: true },
-          { name: 'LDH', value: 1240, unit: 'U/L', normalRange: { min: 140, max: 280 }, isAbnormal: true },
+          { name: 'Platelets', value: '9 ×10⁹/L', flag: 'L' },
+          { name: 'Hemoglobin', value: '13.4 g/dL' },
+          { name: 'White cells', value: 'Normal' },
+          { name: 'Smear', value: 'Few large platelets; no clumping or schistocytes' },
         ],
-        decision: {
-          prompt: 'What is the most likely diagnosis?',
+        question: {
+          prompt: 'Which tests belong in the baseline workup of adult ITP?',
           options: [
-            {
-              id: 'opt1',
-              text: 'Shiga toxin-producing E. coli HUS (STEC-HUS)',
-              isCorrect: true,
-              feedback: 'Correct! Classic triad: MAHA, thrombocytopenia, AKI following bloody diarrhea. This is typical STEC-HUS.',
-              consequences: 'Stool culture and Shiga toxin assay sent. Diagnosis confirmed.',
-            },
-            {
-              id: 'opt2',
-              text: 'ITP with coincidental renal disease',
-              isCorrect: false,
-              feedback: 'ITP does not cause hemolytic anemia or renal failure. The elevated LDH and creatinine indicate a microangiopathic process.',
-              consequences: 'Missed diagnosis delays appropriate supportive care.',
-            },
-            {
-              id: 'opt3',
-              text: 'TTP',
-              isCorrect: false,
-              feedback: 'While TTP is possible, the age, preceding diarrhea, and prominent renal involvement strongly suggest STEC-HUS. TTP is rare in children.',
-              consequences: 'ADAMTS13 sent unnecessarily. Consider STEC-HUS first in this clinical context.',
-            },
+            { text: 'Bone marrow biopsy for everyone', why: 'Not needed when the features are typical.' },
+            { text: 'HIV, hepatitis B and C, blood group, DAT and immunoglobulins', correct: true, why: 'International consensus baseline tests; viral causes change treatment, and hepatitis B status matters before rituximab.' },
+            { text: 'Antiplatelet antibody testing', why: 'Low sensitivity; it does not change management.' },
           ],
         },
       },
       {
-        time: 'Day 1, 18:00 - Additional Studies',
-        type: 'labs',
-        description: `Peripheral smear reviewed: Numerous schistocytes, helmet cells
-        Stool culture sent for E. coli O157:H7
-        Urine output: 0.5 mL/kg/hr (oliguria)`,
-        decision: {
-          prompt: 'What is the appropriate initial management?',
+        label: 'Treatment',
+        text: 'No other cause is found. She has mucosal bleeding but nothing serious.',
+        question: {
+          prompt: 'What does ASH 2026 suggest as initial treatment where the options are available?',
           options: [
-            {
-              id: 'opt1',
-              text: 'Supportive care: IV fluids, monitor renal function, avoid antibiotics',
-              isCorrect: true,
-              feedback: 'Correct! STEC-HUS is managed supportively. DO NOT give antibiotics - they increase Shiga toxin release and worsen outcome.',
-              consequences: 'Appropriate supportive care initiated. Patient admitted to PICU for close monitoring.',
-            },
-            {
-              id: 'opt2',
-              text: 'Start antibiotics to treat E. coli infection',
-              isCorrect: false,
-              feedback: 'CRITICAL ERROR: Antibiotics in STEC-HUS increase Shiga toxin release and significantly worsen outcomes. They are CONTRAINDICATED.',
-              consequences: 'Increased toxin release worsens renal injury. This is a well-established contraindication.',
-            },
-            {
-              id: 'opt3',
-              text: 'Immediate plasma exchange',
-              isCorrect: false,
-              feedback: 'Plasma exchange is not indicated for typical STEC-HUS. It is used for TTP and atypical HUS, not STEC-HUS.',
-              consequences: 'Unnecessary procedure with risks. STEC-HUS is managed supportively.',
-            },
+            { text: 'Dexamethasone or prednisone alone', why: 'Steroids alone are the fallback when combinations are not available or suitable.' },
+            { text: 'Corticosteroids combined with rituximab or a TPO receptor agonist', correct: true, why: 'Conditional recommendation (low certainty): combinations give more durable responses than steroids alone.' },
+            { text: 'Splenectomy', why: 'Delay at least 12 months from diagnosis.' },
           ],
         },
       },
       {
-        time: 'Day 3, 08:00 - Clinical Course',
-        type: 'intervention',
-        description: `Patient with worsening oliguria, now anuric
-        Developed hypertension and volume overload
-        Stool culture confirms E. coli O157:H7`,
-        labs: [
-          { name: 'Creatinine', value: 4.8, unit: 'mg/dL', normalRange: { min: 0.3, max: 0.7 }, isAbnormal: true },
-          { name: 'Potassium', value: 6.2, unit: 'mmol/L', normalRange: { min: 3.5, max: 5.0 }, isAbnormal: true },
-          { name: 'Platelets', value: 45, unit: '×10⁹/L', normalRange: { min: 150, max: 450 }, isAbnormal: true },
-        ],
-        decision: {
-          prompt: 'Management for worsening renal failure?',
+        label: '8 weeks later',
+        text: 'The steroid was tapered off; platelets have fallen to 18 ×10⁹/L with new bruising.',
+        question: {
+          prompt: 'What is the next step?',
           options: [
-            {
-              id: 'opt1',
-              text: 'Initiate dialysis for volume overload, hyperkalemia, and renal failure',
-              isCorrect: true,
-              feedback: 'Correct! Dialysis indications: severe hyperkalemia, volume overload, uremia. Many STEC-HUS patients require temporary dialysis.',
-              consequences: 'Hemodialysis initiated. Patient stabilizes over subsequent days.',
-            },
-            {
-              id: 'opt2',
-              text: 'Continue conservative management without dialysis',
-              isCorrect: false,
-              feedback: 'With K+ 6.2 and anuria, dialysis is urgently needed. Severe hyperkalemia and volume overload require renal replacement therapy.',
-              consequences: 'Dangerous hyperkalemia and fluid overload worsen. Patient at risk for cardiac arrhythmias.',
-            },
-            {
-              id: 'opt3',
-              text: 'Give eculizumab for complement inhibition',
-              isCorrect: false,
-              feedback: 'Eculizumab is for atypical HUS, not typical STEC-HUS. This patient has confirmed STEC infection.',
-              consequences: 'Expensive medication without benefit for STEC-HUS. Dialysis still needed.',
-            },
+            { text: 'Restart prednisone for 6 months', why: 'Prolonged steroids cause harm without durable benefit (limit to about 6 weeks).' },
+            { text: 'A TPO receptor agonist (strong recommendation), or rituximab', correct: true, why: 'ASH 2026 gives TPO receptor agonists a strong recommendation as second-line therapy; rituximab is a conditional alternative.' },
+            { text: 'Weekly platelet transfusion', why: 'Transfusion is for life-threatening bleeding, usually with IVIG and steroids.' },
           ],
         },
-      },
-      {
-        time: 'Day 10, 08:00 - Recovery Phase',
-        type: 'outcome',
-        description: `After 7 days of dialysis, urine output improving
-        Platelets recovering, hemolysis resolving
-        Creatinine trending down`,
-        labs: [
-          { name: 'Platelets', value: 125, unit: '×10⁹/L', normalRange: { min: 150, max: 450 }, isAbnormal: true },
-          { name: 'Hemoglobin', value: 9.2, unit: 'g/dL', normalRange: { min: 11, max: 15 }, isAbnormal: true },
-          { name: 'Creatinine', value: 1.8, unit: 'mg/dL', normalRange: { min: 0.3, max: 0.7 }, isAbnormal: true },
-          { name: 'LDH', value: 420, unit: 'U/L', normalRange: { min: 140, max: 280 }, isAbnormal: true },
-        ],
       },
     ],
-    learningObjectives: [
-      'Recognize the classic presentation of STEC-HUS in children',
-      'Understand that antibiotics are CONTRAINDICATED in STEC-HUS',
-      'Identify indications for dialysis in HUS',
-      'Distinguish STEC-HUS from atypical HUS and TTP',
-      'Provide appropriate supportive care for pediatric HUS',
+    takeaways: [
+      'Exclude secondary causes: HIV, hepatitis C, drugs, lymphoproliferative disease.',
+      'Limit corticosteroids to about 6 weeks in adults.',
+      'ASH 2026: combinations up front where available; TPO receptor agonists strongly recommended second line.',
     ],
-    debrief: {
-      keyTakeaways: [
-        'STEC-HUS typically follows bloody diarrhea (3-7 days after onset) in children',
-        'Classic triad: Microangiopathic hemolytic anemia, thrombocytopenia, acute kidney injury',
-        'DO NOT give antibiotics for STEC infection - increases Shiga toxin release and worsens outcome',
-        'Management is supportive: IV fluids, electrolyte management, dialysis if needed',
-        'Most children recover renal function, but ~30% may have long-term renal impairment',
-        'Differentiate from atypical HUS (no diarrhea prodrome, may need eculizumab) and TTP (rare in children)',
-      ],
-      pitfalls: [
-        'Giving antibiotics - well-established contraindication',
-        'Confusing with TTP or atypical HUS - clinical context guides diagnosis',
-        'Delaying dialysis when indicated (severe hyperkalemia, volume overload)',
-        'Over-transfusing - maintain Hb ~7-8 g/dL unless symptomatic',
-      ],
-      references: [
-        {
-          id: 'wong-antibiotics',
-          citation: 'Wong CS, et al. The risk of the hemolytic-uremic syndrome after antibiotic treatment of Escherichia coli O157:H7 infections. N Engl J Med. 2000;342(26):1930-1936.',
-          year: 2000,
-        },
-        {
-          id: 'loirat-hus',
-          citation: 'Loirat C, Fakhouri F, Ariceta G, et al. An international consensus approach to the management of atypical hemolytic uremic syndrome in children. Pediatr Nephrol. 2016;31(1):15-39.',
-          year: 2016,
-        },
-      ],
-    },
+    refs: ['ashItp2026', 'icrItp2019'],
   },
+
+  /* ------------------------------------------------------------------ */
   {
-    id: 'case-refractory-itp',
-    title: 'Refractory ITP',
-    difficulty: 'intermediate',
-    syndrome: 'ITP',
-    learnerLevel: ['resident', 'fellow'],
-    scenario: `A 42-year-old woman with a 6-month history of ITP presents with persistent severe thrombocytopenia
-    despite multiple treatment attempts.`,
-    timeline: [
+    id: 'case-hit-cardiac',
+    title: 'A second fall after heart surgery',
+    topic: 'HIT',
+    patient: 'Adult',
+    lessonId: 'hit',
+    summary: 'A 67-year-old after coronary bypass surgery.',
+    steps: [
       {
-        time: 'Initial Presentation',
-        type: 'presentation',
-        description: `PMH: Diagnosed with ITP 6 months ago after workup for bruising
-        Treatments tried: Prednisone (responded initially, relapsed), IVIG (temporary response), Rituximab (no sustained response)
-        Current: Platelet count 8 × 10⁹/L, bruising, petechiae, no active bleeding`,
-        labs: [
-          { name: 'Platelets', value: 8, unit: '×10⁹/L', normalRange: { min: 150, max: 450 }, isAbnormal: true },
-          { name: 'Hemoglobin', value: 13.5, unit: 'g/dL', normalRange: { min: 12, max: 16 }, isAbnormal: false },
-          { name: 'WBC', value: 6.8, unit: '×10⁹/L', normalRange: { min: 4.5, max: 11 }, isAbnormal: false },
-          { name: 'LDH', value: 195, unit: 'U/L', normalRange: { min: 140, max: 280 }, isAbnormal: false },
-          { name: 'PT/INR', value: 1.0, unit: '', normalRange: { min: 0.8, max: 1.2 }, isAbnormal: false },
-          { name: 'aPTT', value: 28, unit: 'sec', normalRange: { min: 25, max: 35 }, isAbnormal: false },
-        ],
-        decision: {
-          prompt: 'Before considering additional therapy, what should be reassessed?',
+        label: 'Day 1 to day 4',
+        text: 'Platelets were 230 before surgery (full-dose heparin on bypass), fell to 110 on day 1, and rose to 175 by day 4. He is on subcutaneous heparin prophylaxis.',
+        question: {
+          prompt: 'How do you interpret the day 1 fall?',
           options: [
-            {
-              id: 'opt1',
-              text: 'Review diagnosis - ensure truly ITP and not secondary cause or pseudothrombocytopenia',
-              isCorrect: true,
-              feedback: 'Correct! In refractory cases, always reconsider the diagnosis. Check for secondary causes (HIV, HCV, H. pylori, SLE, CVID).',
-              consequences: 'Peripheral smear reviewed - no clumping, true thrombocytopenia. HIV/HCV negative. H. pylori testing sent.',
-            },
-            {
-              id: 'opt2',
-              text: 'Immediately proceed to splenectomy',
-              isCorrect: false,
-              feedback: 'While splenectomy is an option for refractory ITP, should first rule out secondary causes and consider thrombopoietin agonists.',
-              consequences: 'Rushing to splenectomy without full workup risks missing treatable secondary causes.',
-            },
-            {
-              id: 'opt3',
-              text: 'Repeat high-dose steroid pulse',
-              isCorrect: false,
-              feedback: 'Patient already failed steroids. Repeated high-dose steroids have significant side effects and unlikely to provide sustained benefit.',
-              consequences: 'Steroid side effects without sustained platelet response.',
-            },
+            { text: 'Early HIT', why: 'A fall within 1–3 days of bypass is expected from dilution and consumption on the circuit.' },
+            { text: 'Expected after cardiopulmonary bypass; no HIT testing', correct: true, why: 'The early fall and recovery is the usual pattern.' },
+            { text: 'DIC', why: 'An isolated fall with recovery after bypass does not suggest DIC.' },
           ],
         },
       },
       {
-        time: 'Week 2 - Additional Testing',
-        type: 'labs',
-        description: `H. pylori testing returns positive
-        No other secondary causes identified
-        Bone marrow biopsy (if not done previously): Megakaryocytes present and increased`,
-        decision: {
-          prompt: 'Next management step?',
+        label: 'Day 7',
+        text: 'Platelets 82 ×10⁹/L. His left leg is swollen. Infection markers are falling; no new drugs.',
+        question: {
+          prompt: 'How do you read this?',
           options: [
-            {
-              id: 'opt1',
-              text: 'Treat H. pylori infection',
-              isCorrect: true,
-              feedback: 'Correct! H. pylori eradication leads to platelet response in ~50% of infected ITP patients. Simple intervention that should be tried first.',
-              consequences: 'H. pylori triple therapy started. Will reassess platelets after treatment completion.',
-            },
-            {
-              id: 'opt2',
-              text: 'Ignore H. pylori and proceed with splenectomy',
-              isCorrect: false,
-              feedback: 'H. pylori treatment is recommended before proceeding to splenectomy. It may lead to remission and avoid surgery.',
-              consequences: 'Missed opportunity for non-invasive treatment that could avoid splenectomy.',
-            },
-            {
-              id: 'opt3',
-              text: 'Start immunosuppression with azathioprine',
-              isCorrect: false,
-              feedback: 'Should treat H. pylori first before escalating to additional immunosuppression.',
-              consequences: 'Unnecessary immunosuppression before trying simpler H. pylori treatment.',
-            },
+            { text: 'Same as day 1; no action', why: 'A second fall after recovery, from day 5 onward, is the typical two-phase pattern of HIT after cardiac surgery.' },
+            { text: 'High suspicion of HIT: stop all heparin, start a non-heparin anticoagulant at treatment dose, send an immunoassay, scan both legs', correct: true, why: 'A fall from the post-recovery peak with a new thrombosis on day 7. ASH 2018: treat while testing, and screen for DVT with bilateral compression ultrasound.' },
+            { text: 'Switch to enoxaparin', why: 'Low-molecular-weight heparin cross-reacts with HIT antibodies.' },
           ],
         },
+        after: 'Ultrasound shows a left femoral DVT. Argatroban is started and heparin flushes are removed from every line. The PF4 ELISA is strongly positive, and the serotonin release assay is positive.',
       },
       {
-        time: 'Week 8 - Post H. pylori Treatment',
-        type: 'labs',
-        description: `H. pylori successfully eradicated, but platelet count remains low at 12 × 10⁹/L
-        Patient desires to avoid splenectomy if possible
-        Quality of life significantly impacted by bleeding restrictions`,
-        labs: [
-          { name: 'Platelets', value: 12, unit: '×10⁹/L', normalRange: { min: 150, max: 450 }, isAbnormal: true },
-        ],
-        decision: {
-          prompt: 'What is the next best treatment option?',
+        label: 'Day 12',
+        text: 'Platelets 168 ×10⁹/L. He is stable and discharge is being planned.',
+        question: {
+          prompt: 'What anticoagulation plan fits?',
           options: [
-            {
-              id: 'opt1',
-              text: 'Start thrombopoietin receptor agonist (eltrombopag or romiplostim)',
-              isCorrect: true,
-              feedback: 'Correct! TPO agonists are effective for refractory ITP and avoid surgery. Response rates ~70-80%. Good option before splenectomy.',
-              consequences: 'Started on eltrombopag with gradual dose escalation. Close monitoring of platelets and liver function.',
-            },
-            {
-              id: 'opt2',
-              text: 'Proceed with splenectomy now',
-              isCorrect: false,
-              feedback: 'Splenectomy is effective (~60-70% durable response) but should typically be tried after TPO agonists given surgical risks.',
-              consequences: 'Surgical risks and lifelong infection risk. TPO agonists should be tried first.',
-            },
-            {
-              id: 'opt3',
-              text: 'Continue watching and waiting',
-              isCorrect: false,
-              feedback: 'With platelets at 12 and failed multiple therapies, patient needs treatment. Quality of life is impaired and bleeding risk present.',
-              consequences: 'Ongoing bleeding risk and impaired quality of life without treatment.',
-            },
+            { text: 'Stop anticoagulation now that platelets have recovered', why: 'HIT with thrombosis needs about 3 months of anticoagulation.' },
+            { text: 'A DOAC (or warfarin with overlap) for 3 months; record HIT as an allergy', correct: true, why: 'Warfarin is started only after platelet recovery and overlapped with a parenteral drug; a DOAC is an option in stable patients.' },
+            { text: 'Restart heparin prophylaxis at home', why: 'Heparin is avoided after HIT; any future re-exposure needs specialist planning.' },
           ],
         },
-      },
-      {
-        time: 'Week 16 - Treatment Response',
-        type: 'outcome',
-        description: `After 8 weeks of eltrombopag at optimal dose
-        Excellent platelet response achieved`,
-        labs: [
-          { name: 'Platelets', value: 95, unit: '×10⁹/L', normalRange: { min: 150, max: 450 }, isAbnormal: true },
-          { name: 'Hemoglobin', value: 13.8, unit: 'g/dL', normalRange: { min: 12, max: 16 }, isAbnormal: false },
-        ],
       },
     ],
-    learningObjectives: [
-      'Approach to refractory ITP - always reconsider diagnosis',
-      'Recognize and treat secondary causes (H. pylori)',
-      'Understand treatment escalation pathway for ITP',
-      'Know indications and efficacy of TPO receptor agonists',
-      'Balance treatment options: medical vs surgical (splenectomy)',
+    takeaways: [
+      'After bypass, an early fall is expected. A second fall from day 5 onward is HIT until proven otherwise.',
+      'Intermediate or high suspicion: stop all heparin and start a non-heparin anticoagulant, then test.',
+      'Look for silent DVT with bilateral leg ultrasound.',
+      'No warfarin until platelets recover.',
     ],
-    debrief: {
-      keyTakeaways: [
-        'In refractory ITP, always reconsider the diagnosis and rule out secondary causes',
-        'H. pylori testing recommended - eradication leads to response in ~50% of infected patients',
-        'Treatment ladder: steroids → IVIG → rituximab → TPO agonists → splenectomy',
-        'Thrombopoietin receptor agonists (eltrombopag, romiplostim) effective in ~70-80% of refractory cases',
-        'Splenectomy offers ~60-70% durable response but has surgical risks and lifelong infection risk',
-        'ITP is diagnosis of exclusion - always rule out other causes of thrombocytopenia',
-      ],
-      pitfalls: [
-        'Failing to reconsider diagnosis in refractory cases',
-        'Missing secondary causes (HIV, HCV, H. pylori, autoimmune conditions)',
-        'Rushing to splenectomy without trying TPO agonists',
-        'Over-treating with repeated high-dose steroids',
-        'Not checking for pseudothrombocytopenia (platelet clumping)',
-      ],
-      references: [
-        {
-          id: 'ash-itp-guidelines',
-          citation: 'Neunert C, et al. American Society of Hematology 2019 guidelines for immune thrombocytopenia. Blood Adv. 2019;3(23):3829-3866.',
-          year: 2019,
-        },
-        {
-          id: 'h-pylori-itp',
-          citation: 'Stasi R, Provan D. Helicobacter pylori and chronic ITP. Hematology Am Soc Hematol Educ Program. 2008:206-211.',
-          year: 2008,
-        },
-      ],
-    },
+    refs: ['ashHit2018', 'lo2006', 'cuker2012'],
   },
 ];
