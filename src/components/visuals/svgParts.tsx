@@ -74,10 +74,16 @@ export function Enzyme({ x, y, rot = 0, blocked = false }: { x: number; y: numbe
 }
 
 export function Label({ x, y, text, anchor = 'start' }: { x: number; y: number; text: string; anchor?: 'start' | 'middle' | 'end' }) {
+  // A soft backing pill keeps the label readable over moving cells and strands.
+  const w = text.length * 6 + 10;
+  const left = anchor === 'start' ? x - 5 : anchor === 'middle' ? x - w / 2 : x - w + 5;
   return (
-    <text x={x} y={y} fontSize={10.5} fontWeight={600} fill={C.text} textAnchor={anchor} paintOrder="stroke" stroke="#ffffff" strokeWidth={3}>
-      {text}
-    </text>
+    <g>
+      <rect x={left} y={y - 11} width={w} height={15} rx={7.5} fill="#ffffff" opacity={0.88} />
+      <text x={x} y={y} fontSize={10.5} fontWeight={600} fill={C.text} textAnchor={anchor}>
+        {text}
+      </text>
+    </g>
   );
 }
 

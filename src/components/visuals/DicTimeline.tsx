@@ -82,10 +82,18 @@ function Spark({ title, values, unit, idx, max, low }: { title: string; values: 
           {values[idx]} {unit}
         </span>
       </div>
-      <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-auto" aria-hidden="true">
+      <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-auto text-foreground" aria-hidden="true">
         <path d={d} fill="none" stroke={low ? '#2563eb' : '#dc2626'} strokeWidth={2} />
         {values.map((v, k) => (
-          <circle key={k} cx={x(k)} cy={y(v)} r={k === idx ? 4.5 : 2.5} fill={k === idx ? '#0f172a' : low ? '#2563eb' : '#dc2626'} />
+          <circle
+            key={k}
+            cx={x(k)}
+            cy={y(v)}
+            r={k === idx ? 5 : 2.5}
+            fill={low ? '#2563eb' : '#dc2626'}
+            stroke={k === idx ? 'currentColor' : 'none'}
+            strokeWidth={2}
+          />
         ))}
       </svg>
     </div>
