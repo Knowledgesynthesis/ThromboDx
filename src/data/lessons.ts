@@ -144,7 +144,7 @@ export const lessons: Lesson[] = [
         heading: 'The rules that never change',
         bullets: [
           '**Draw ADAMTS13 before any plasma.** Plasma replaces ADAMTS13 and makes the result uninterpretable.',
-          '**ADAMTS13 <10% means TTP** in the right setting. Activity ≥20% makes TTP unlikely; 10–20% is indeterminate (ISTH 2020).',
+          '**ADAMTS13 <10% means TTP** in the right setting. Activity ≥20% argues against TTP: look for another cause. 10–20% is equivocal and needs clinical judgment (ISTH 2020).',
           '**Do not wait for the result** if the pretest probability is high. Start plasma exchange and steroids while ADAMTS13 is pending.',
           '**Low C3 supports complement activation, but a normal C3 does not exclude atypical HUS.**',
           '**Severe B12 deficiency can mimic TMA** (pseudo-TMA: very high LDH, low reticulocytes, high MCV). Check B12 before plasma exchange when the MCV is high.',
@@ -168,7 +168,7 @@ export const lessons: Lesson[] = [
         options: [
           { text: 'TTP is confirmed', why: 'TTP needs severe deficiency (<10%).' },
           { text: 'TTP is unlikely; look for other causes such as complement-mediated HUS, drugs or a secondary cause', correct: true, why: 'Activity ≥20% argues strongly against TTP (ISTH 2020). The workup moves to STEC testing, complement, drugs, blood pressure, pregnancy, cancer and transplant history.' },
-          { text: 'The result is indeterminate; repeat it', why: 'The indeterminate zone is 10–20%. 45% is clearly above it, unless plasma was given before the sample.' },
+          { text: 'The result is equivocal; repeat it', why: 'The equivocal zone is 10–20%. 45% is clearly above it, unless plasma was given before the sample.' },
           { text: 'Start caplacizumab', why: 'Caplacizumab is for immune TTP. With normal ADAMTS13 it has no role.' },
         ],
         refs: ['isthTtpDx2020'],
@@ -216,7 +216,7 @@ export const lessons: Lesson[] = [
         bullets: [
           'Estimate pretest probability with **PLASMIC** (adults) or the **French score**. High: PLASMIC 6–7 or French 2.',
           'Send **ADAMTS13 activity and inhibitor / anti-ADAMTS13 IgG** before plasma.',
-          '**<10%** confirms TTP in context. **≥20%** makes TTP unlikely. **10–20%** is indeterminate.',
+          '**<10%** confirms TTP in context. **≥20%**: stop caplacizumab and look for another cause. **10–20%** is equivocal: decide with clinical judgment (ISTH 2020).',
           'High pretest probability and no same-day ADAMTS13 result: start plasma exchange and corticosteroids now.',
           'Clues for cTTP: low ADAMTS13 **without** an inhibitor, young age, pregnancy, sibling with TTP. Confirm with genetics.',
         ],
@@ -542,7 +542,8 @@ export const lessons: Lesson[] = [
         bullets: [
           'Most children recover without treatment, usually within months.',
           '**No bleeding or skin-only bleeding: observe**, whatever the count. Outpatient follow-up is reasonable if the family is reliable and can return quickly.',
-          'Non-life-threatening mucosal bleeding or poor quality of life: a **short course of corticosteroids (≤7 days)** is suggested over IVIG or anti-D.',
+          'Non-life-threatening mucosal bleeding or poor quality of life: **corticosteroids** are suggested over IVIG or anti-D.',
+          '**Course of 7 days or less** (strong recommendation): prednisone 2–4 mg/kg/day, maximum 120 mg/day, for 5–7 days, rather than dexamethasone.',
           'Life-threatening bleeding: IVIG plus high-dose corticosteroids plus platelet transfusion, with specialist input.',
           'Counsel on avoiding contact sports while the count is very low, and avoiding NSAIDs and aspirin.',
         ],
@@ -651,7 +652,8 @@ export const lessons: Lesson[] = [
           'Do not start warfarin until platelets recover (≥150 ×10⁹/L). If the patient is already on warfarin, give vitamin K: warfarin-induced protein C depletion causes venous limb gangrene.',
           'Avoid routine platelet transfusion; consider it only for bleeding or a high-risk procedure.',
           'Screen for silent DVT with bilateral leg compression ultrasound.',
-          'Duration: isolated HIT until platelet recovery (many treat 4–6 weeks); HIT with thrombosis 3 months.',
+          'Duration, isolated HIT: at least until platelet recovery; ASH suggests against 3 months or longer unless platelets have not recovered.',
+          'Duration, HIT with thrombosis: typically 3–6 months (ASH 2018 did not grade this).',
         ],
       },
       {

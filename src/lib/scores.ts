@@ -5,6 +5,7 @@ export type Band = 'low' | 'intermediate' | 'high';
 
 /* ------------------------------------------------------------------ */
 /* PLASMIC score (Bendapudi 2017) — adults with suspected TMA          */
+/* Risk bands as tabulated in ISTH 2020 diagnosis guideline, Table 1. */
 /* ------------------------------------------------------------------ */
 export interface PlasmicInput {
   plateletsUnder30: boolean;
