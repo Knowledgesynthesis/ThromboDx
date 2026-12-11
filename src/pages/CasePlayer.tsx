@@ -83,7 +83,7 @@ function CaseRun({ id }: { id?: string }) {
       </div>
 
       {c.steps.slice(0, step + 1).map((s, i) => (
-        <section key={`${run}-${i}`} className="space-y-3" ref={i === step ? bottom : undefined}>
+        <section key={`${run}-${i}`} className="space-y-3 scroll-mt-20" ref={i === step ? bottom : undefined}>
           <h2 className="text-sm font-semibold uppercase tracking-wide text-primary">{s.label}</h2>
           <p className="leading-relaxed">{s.text}</p>
           {s.labs && <Labs labs={s.labs} />}
@@ -119,7 +119,7 @@ function CaseRun({ id }: { id?: string }) {
       )}
 
       {done && (
-        <section className="rounded-lg border-2 border-primary/40 bg-card p-5 space-y-4" ref={bottom}>
+        <section className="rounded-lg border-2 border-primary/40 bg-card p-5 space-y-4 scroll-mt-20" ref={bottom}>
           <div className="flex items-baseline justify-between gap-3">
             <h2 className="text-xl font-semibold">Debrief</h2>
             <span className="text-sm text-muted-foreground tabular-nums">

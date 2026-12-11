@@ -24,7 +24,7 @@ const navigation = [
   { name: 'Workup navigator', to: '/workup', icon: FlaskConical },
   { name: 'Calculators', to: '/calculators', icon: Calculator },
   { name: 'Comparison table', to: '/compare', icon: GitCompare },
-  { name: 'References', to: '/references', icon: FileText },
+  { name: 'Sources', to: '/references', icon: FileText },
   { name: 'Settings', to: '/settings', icon: Settings },
 ];
 
