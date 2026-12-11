@@ -115,7 +115,7 @@ export function WorkupNavigator() {
           </fieldset>
         </div>
 
-        <div className="space-y-3" aria-live="polite">
+        <div className="space-y-3 order-first lg:order-none lg:sticky lg:top-20 lg:self-start" aria-live="polite">
           <div className="rounded-lg border bg-card p-4">
             <p className="text-xs uppercase tracking-wide text-muted-foreground">Pattern</p>
             <p className="font-medium mt-1">{pattern}</p>
