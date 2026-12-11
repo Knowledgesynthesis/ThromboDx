@@ -161,7 +161,7 @@ export function PlateletTimeline() {
             Day (heparin starts on day 0{p.bypass ? ', bypass on day 0' : ''})
           </text>
           <rect x={xOf(0)} y={Y1 - 16} width={X1 - xOf(0)} height={8} rx={4} fill="#86efac" />
-          <text x={xOf(0) + 4} y={Y1 - 19} fontSize={9} fill="#166534">
+          <text x={xOf(0) - 4} y={Y1 - 9} fontSize={9} textAnchor="end" fill="#166534">
             Heparin
           </text>
           <line x1={X0} x2={X1} y1={yOf(half)} y2={yOf(half)} stroke="#dc2626" strokeDasharray="5 4" />
@@ -172,7 +172,7 @@ export function PlateletTimeline() {
           <text x={X0 + 4} y={yOf(20) - 3} fontSize={9} fill="#475569">
             20
           </text>
-          <line x1={xOf(p.onsetDay)} x2={xOf(p.onsetDay)} y1={Y1} y2={Y0} stroke="#7c3aed" strokeDasharray="3 3" />
+          <line x1={xOf(p.onsetDay)} x2={xOf(p.onsetDay)} y1={Y1 + 17} y2={Y0} stroke="#7c3aed" strokeDasharray="3 3" />
           <path d={path} fill="none" stroke="#7c3aed" strokeWidth={2.5} strokeLinejoin="round" />
           {curve.map((v, k) => (
             <circle key={k} cx={xOf(CURVE_DAYS[k])} cy={yOf(v)} r={3} fill="#7c3aed" />
